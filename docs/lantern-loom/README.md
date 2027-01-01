@@ -11,7 +11,7 @@ The app is a game that ships one bundled homebrew cartridge. It never imports or
 - `THIRD_PARTY_NOTICES` — notices that travel with the Android work.
 - Linux scripts that assemble `Sunseed.gba` with plain LLVM clang and run it headless in mGBA.
 
-The playable sample on this branch is still the MIT Grove/Sunseed cartridge. Original Lantern & Loom content is a later milestone.
+The bundled cartridge is now an original Lantern & Loom overworld slice: a lantern-lit village edge, one path screen, a walking player, a keeper with a text box, and a wandering Wisp. Sunseed remains in the tree as the MIT sample and clang proof, but the app boots only `LanternLoom.gba`.
 
 ## Licensing boundaries
 
@@ -59,8 +59,8 @@ export ANDROID_HOME="$HOME/android-sdk"   # or your SDK path
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
-# Cartridge + headless mGBA proof
-bash android/tools/verify_sunseed.sh
+# Original cartridge + headless mGBA proof
+bash android/tools/verify_overworld.sh
 
 # Debug APK (arm64-v8a)
 cd android
@@ -73,20 +73,18 @@ The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Runtime spike
 
-1. The host copies the bundled `Sunseed.gba` into app storage and boots it through the MIT C wrapper.
+1. The host copies the bundled `LanternLoom.gba` into app storage and boots it through the MIT C wrapper. The phone stays in portrait: the 240×160 picture, or the lantern view, fills the top width, and the lower half holds a large d-pad and large A/B buttons.
 2. Each frame the classic renderer uploads the 240×160 framebuffer with nearest-neighbor scaling.
 3. Audio is drained from the wrapper at 48 kHz stereo.
 4. On-screen pads send GBA key masks.
-5. The native host scans the framebuffer for Grove's two reserved marker colors and exposes bee/flower positions to Kotlin.
-6. The **Lantern** button swaps the classic picture for a placeholder 3D scene driven by those markers.
+5. The native host scans the framebuffer for the player, keeper, and Wisp marker colors and exposes those positions to Kotlin.
+6. The **Lantern** button swaps the classic picture for a simple 3D village/path stand-in driven by those markers.
 
 ## Stubbed on purpose
 
-- Original cartridge, pixel art, Wisps, battles, and story
-- Finished lantern art and Meadow-style materials
+- Full RPG systems, battles, and finished art
 - Saves UI, settings, gamepads, and a Play listing
-- Device install on a physical Pixel
 
 ## Next milestone
 
-M3/M4 start: keep this Android host, replace Sunseed with a tiny original overworld cartridge, and drive a first original 3D scene from markers or the MIT read-only observation API. Do not start full content production until that loop is fun on device.
+Play the portrait build on the Pixel, then extend the overworld loop: a second screen, a befriend interaction, and a first battle that still reads both views. Hold broad content production until that loop is comfortable on device.

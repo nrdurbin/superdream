@@ -71,9 +71,9 @@ android {
     }
 }
 
-tasks.register<Exec>("buildSunseed") {
+tasks.register<Exec>("buildCartridge") {
     workingDir = repoRoot
-    commandLine("python3", File(repoRoot, "android/tools/build_sunseed.py").absolutePath)
+    commandLine("python3", File(repoRoot, "game/cartridge/build.py").absolutePath)
 }
 
 tasks.register<Exec>("prepareNative") {
@@ -84,7 +84,7 @@ tasks.register<Exec>("prepareNative") {
 }
 
 tasks.named("preBuild").configure {
-    dependsOn("buildSunseed", "prepareNative")
+    dependsOn("buildCartridge", "prepareNative")
 }
 
 dependencies {

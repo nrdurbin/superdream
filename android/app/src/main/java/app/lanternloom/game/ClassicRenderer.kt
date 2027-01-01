@@ -10,12 +10,15 @@ import javax.microedition.khronos.opengles.GL10
 
 class ClassicRenderer : GLSurfaceView.Renderer {
     @Volatile var lantern = false
-    @Volatile var beeX = 0f
-    @Volatile var beeY = 0f
-    @Volatile var flowerX = 34f
-    @Volatile var flowerY = 26f
+    @Volatile var playerX = 0f
+    @Volatile var playerY = 0f
+    @Volatile var npcX = -67f
+    @Volatile var npcY = -11f
+    @Volatile var wispX = 50f
+    @Volatile var wispY = 24f
     @Volatile var frameWidth = 240
     @Volatile var frameHeight = 160
+    @Volatile var mapRows: List<String> = emptyList()
 
     private val videoLock = Any()
     private var pending: ByteBuffer? = null
@@ -121,14 +124,36 @@ class ClassicRenderer : GLSurfaceView.Renderer {
         val view = lookAt(0f, 7.2f, 9.5f, 0f, 0.4f, 0f)
         val vp = mul(proj, view)
 
-        drawMesh(mvpLoc, colorLoc, vp, 0f, -0.05f, 0f, 8.5f, 0.1f, 6.2f, 0.18f, 0.42f, 0.22f)
-        val bee = world(beeX, beeY)
-        drawMesh(mvpLoc, colorLoc, vp, bee[0], 0.55f, bee[1], 0.38f, 0.38f, 0.38f, 0.98f, 0.78f, 0.18f)
-        val flower = world(flowerX, flowerY)
-        drawMesh(mvpLoc, colorLoc, vp, flower[0], 0.42f, flower[1], 0.34f, 0.5f, 0.34f, 0.92f, 0.28f, 0.55f)
+        val rows = mapRows
+        if (rows.isEmpty()) {
+            drawMesh(mvpLoc, colorLoc, vp, 0f, -0.05f, 0f, 7.5f, 0.08f, 5.0f, 0.16f, 0.32f, 0.22f)
+        } else {
+            for (z in rows.indices) {
+                val row = rows[z]
+                for (x in row.indices) {
+                    val cell = row[x]
+                    val color = when (cell) {
+                        '#' -> floatArrayOf(0.28f, 0.18f, 0.16f)
+                        'p' -> floatArrayOf(0.55f, 0.40f, 0.22f)
+                        else -> floatArrayOf(0.14f, 0.34f, 0.24f)
+                    }
+                    val wx = (x - 7) * 0.95f
+                    val wz = (z - 4.5f) * 0.95f
+                    val tall = if (cell == '#') 0.55f else 0.08f
+                    drawMesh(mvpLoc, colorLoc, vp, wx, tall * 0.5f, wz, 0.46f, tall * 0.5f, 0.46f, color[0], color[1], color[2])
+                }
+            }
+        }
+        val player = world(playerX, playerY)
+        drawMesh(mvpLoc, colorLoc, vp, player[0], 0.85f, player[1], 0.28f, 0.85f, 0.28f, 0.45f, 0.62f, 0.86f)
+        val npc = world(npcX, npcY)
+        drawMesh(mvpLoc, colorLoc, vp, npc[0], 0.7f, npc[1], 0.12f, 0.7f, 0.12f, 0.42f, 0.30f, 0.22f)
+        drawMesh(mvpLoc, colorLoc, vp, npc[0], 1.45f, npc[1], 0.28f, 0.22f, 0.28f, 0.98f, 0.78f, 0.28f)
+        val wisp = world(wispX, wispY)
+        drawMesh(mvpLoc, colorLoc, vp, wisp[0], 0.7f, wisp[1], 0.32f, 0.32f, 0.32f, 0.55f, 0.95f, 0.82f)
     }
 
-    private fun world(px: Float, py: Float) = floatArrayOf(px / 24f, py / 24f)
+    private fun world(px: Float, py: Float) = floatArrayOf(px / 16f, py / 16f)
 
     private fun drawMesh(
         mvpLoc: Int, colorLoc: Int, vp: FloatArray,

@@ -68,6 +68,9 @@ DerivedData/
 /android/app/.cxx/
 /android/app/src/main/jniLibs/
 /android/app/src/main/assets/Sunseed.gba
+/android/app/src/main/assets/LanternLoom.gba
+/android/app/src/main/assets/overworld_map.txt
 *.apk
 *.aab
 
+/android/app/src/main/assets/LanternLoom.gba

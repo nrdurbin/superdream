@@ -5,13 +5,13 @@
 extern "C" {
 #endif
 
-// Same 5-pixel reserved-color scan Grove uses on the 240x160 framebuffer.
+// Five-pixel reserved-color crosses on the 240x160 framebuffer.
 // Coordinates are pixels relative to the screen center (120, 80).
 typedef struct {
     int found;
-    int bee_x, bee_y;
-    int flower_x, flower_y;
-    int bee_pixels, flower_pixels;
+    int player_x, player_y;
+    int npc_x, npc_y;
+    int wisp_x, wisp_y;
 } LanternMarkers;
 
 void lantern_scan_markers(const uint32_t *rgba, int width, int height, LanternMarkers *out);

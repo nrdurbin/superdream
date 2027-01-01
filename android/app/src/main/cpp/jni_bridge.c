@@ -86,11 +86,14 @@ Java_app_lanternloom_game_NativeGame_markers(JNIEnv *env, jobject thiz) {
     (void)thiz;
     LanternMarkers m;
     lantern_markers(&m);
-    jfloatArray arr = (*env)->NewFloatArray(env, 5);
+    jfloatArray arr = (*env)->NewFloatArray(env, 7);
     if (!arr) return NULL;
-    jfloat values[5] = {
-        (jfloat)m.found, (jfloat)m.bee_x, (jfloat)m.bee_y, (jfloat)m.flower_x, (jfloat)m.flower_y
+    jfloat values[7] = {
+        (jfloat)m.found,
+        (jfloat)m.player_x, (jfloat)m.player_y,
+        (jfloat)m.npc_x, (jfloat)m.npc_y,
+        (jfloat)m.wisp_x, (jfloat)m.wisp_y
     };
-    (*env)->SetFloatArrayRegion(env, arr, 0, 5, values);
+    (*env)->SetFloatArrayRegion(env, arr, 0, 7, values);
     return arr;
 }

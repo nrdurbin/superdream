@@ -3,7 +3,9 @@ package app.lanternloom.game
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -15,10 +17,10 @@ class TouchPadView @JvmOverloads constructor(
 ) : View(context, attrs) {
     var onKeys: ((Int) -> Unit)? = null
     var onLantern: (() -> Unit)? = null
-    var onMenu: (() -> Unit)? = null
-    var lanternLabel: String = "Lantern"
+    var lanternActive: Boolean = false
     var fourWay: Boolean = true
     private var dpadMask = 0
+    private var pulseUntil = 0L
 
     private var keys = 0
     private var insetLeft = 0f
@@ -26,15 +28,19 @@ class TouchPadView @JvmOverloads constructor(
     private var insetBottom = 0f
     private var rects: ControlRects? = null
 
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCC2A4638.toInt() }
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0x66E8F0D8
-        style = Paint.Style.STROKE
-        strokeWidth = 4f
-    }
+    private val panel = Paint().apply { color = 0xFF141C18.toInt() }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF24352C.toInt() }
+    private val amber = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFE0A24A.toInt() }
+    private val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x66E0A24A }
+    private val dimple = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1A241E.toInt() }
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFFE8F0D8.toInt()
+        color = 0xFFF3E6C4.toInt()
         textAlign = Paint.Align.CENTER
+    }
+
+    fun pulseLantern() {
+        pulseUntil = SystemClock.uptimeMillis() + 280
+        invalidate()
     }
 
     fun setInsets(left: Int, right: Int, bottom: Int) {
@@ -63,69 +69,95 @@ class TouchPadView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val layout = rects ?: return
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), panel)
         drawDpad(canvas, layout.dpad)
-        drawOval(canvas, layout.a, "A")
-        drawOval(canvas, layout.b, "B")
-        drawChip(canvas, layout.lantern, lanternLabel)
-        drawChip(canvas, layout.start, "Start")
-        drawChip(canvas, layout.select, "Select")
-        drawChip(canvas, layout.menu, "Menu")
+        drawRoundButton(canvas, layout.a, layout.aLabel, "A")
+        drawRoundButton(canvas, layout.b, layout.bLabel, "B")
+        drawLantern(canvas, layout.lantern)
+        drawPill(canvas, layout.select, layout.selectLabel, "Select")
+        drawPill(canvas, layout.start, layout.startLabel, "Start")
+        if (SystemClock.uptimeMillis() < pulseUntil) postInvalidateOnAnimation()
     }
 
     private fun drawDpad(canvas: Canvas, box: Box) {
-        val arm = box.width * 0.18f
-        val radius = arm * 0.45f
-        canvas.drawRoundRect(
-            RectF(box.centerX - arm, box.top, box.centerX + arm, box.bottom),
-            radius, radius, fill,
-        )
-        canvas.drawRoundRect(
-            RectF(box.left, box.centerY - arm, box.right, box.centerY + arm),
-            radius, radius, fill,
-        )
-        canvas.drawCircle(box.centerX, box.centerY, arm * 0.72f, ring)
+        val arm = box.width * 0.17f
+        val radius = arm * 0.35f
+        canvas.drawRoundRect(RectF(box.centerX - arm, box.top, box.centerX + arm, box.bottom), radius, radius, fill)
+        canvas.drawRoundRect(RectF(box.left, box.centerY - arm, box.right, box.centerY + arm), radius, radius, fill)
+        canvas.drawCircle(box.centerX, box.centerY, arm * 0.42f, dimple)
+        amber.alpha = 180
+        drawArrow(canvas, box.centerX, box.top + arm * 0.85f, 0f)
+        drawArrow(canvas, box.centerX, box.bottom - arm * 0.85f, 180f)
+        drawArrow(canvas, box.left + arm * 0.85f, box.centerY, 270f)
+        drawArrow(canvas, box.right - arm * 0.85f, box.centerY, 90f)
+        amber.alpha = 255
     }
 
-    private fun drawOval(canvas: Canvas, box: Box, label: String) {
+    private fun drawArrow(canvas: Canvas, x: Float, y: Float, degrees: Float) {
+        val path = Path()
+        path.moveTo(0f, -7f)
+        path.lineTo(6f, 5f)
+        path.lineTo(-6f, 5f)
+        path.close()
+        canvas.save()
+        canvas.translate(x, y)
+        canvas.rotate(degrees)
+        canvas.drawPath(path, amber)
+        canvas.restore()
+    }
+
+    private fun drawRoundButton(canvas: Canvas, box: Box, labelBox: Box, label: String) {
         canvas.drawOval(box.toRect(), fill)
-        ink.textSize = box.height * 0.38f
-        canvas.drawText(label, box.centerX, box.centerY + ink.textSize * 0.35f, ink)
+        canvas.drawOval(box.toRect(), Paint(amber).apply { style = Paint.Style.STROKE; strokeWidth = 3f })
+        ink.textSize = labelBox.height * 0.72f
+        canvas.drawText(label, labelBox.centerX, labelBox.centerY + ink.textSize * 0.35f, ink)
     }
 
-    private fun drawChip(canvas: Canvas, box: Box, label: String) {
-        canvas.drawRoundRect(box.toRect(), 16f, 16f, fill)
-        ink.textSize = (box.height * 0.38f).coerceAtMost(28f)
-        canvas.drawText(label, box.centerX, box.centerY + ink.textSize * 0.35f, ink)
+    private fun drawPill(canvas: Canvas, box: Box, labelBox: Box, label: String) {
+        canvas.drawRoundRect(box.toRect(), box.height * 0.5f, box.height * 0.5f, fill)
+        ink.textSize = labelBox.height * 0.62f
+        canvas.drawText(label, labelBox.centerX, labelBox.centerY + ink.textSize * 0.35f, ink)
+    }
+
+    private fun drawLantern(canvas: Canvas, box: Box) {
+        val pulsing = SystemClock.uptimeMillis() < pulseUntil
+        val glowRadius = box.width * if (lanternActive || pulsing) 0.72f else 0.58f
+        glow.alpha = if (lanternActive) 170 else 90
+        canvas.drawCircle(box.centerX, box.centerY, glowRadius, glow)
+        canvas.drawCircle(box.centerX, box.centerY, box.width * 0.42f, if (lanternActive) amber else fill)
+        val icon = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (lanternActive) 0xFF2A1C0C.toInt() else 0xFFE0A24A.toInt() }
+        val w = box.width
+        canvas.drawRect(box.centerX - w * 0.08f, box.top + w * 0.22f, box.centerX + w * 0.08f, box.top + w * 0.32f, icon)
+        canvas.drawRoundRect(
+            RectF(box.centerX - w * 0.16f, box.centerY - w * 0.08f, box.centerX + w * 0.16f, box.centerY + w * 0.18f),
+            6f, 6f, icon,
+        )
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val layout = rects ?: return true
         var next = 0
         var lanternTap = false
-        var menuTap = false
         val ending = event.actionMasked == MotionEvent.ACTION_UP ||
             event.actionMasked == MotionEvent.ACTION_CANCEL
         if (ending) dpadMask = 0
         if (!ending) {
             for (i in 0 until event.pointerCount) {
                 if (event.actionMasked == MotionEvent.ACTION_POINTER_UP && i == event.actionIndex) continue
-                val x = event.getX(i)
-                val y = event.getY(i)
-                next = next or hit(layout, x, y)
+                next = next or hit(layout, event.getX(i), event.getY(i))
             }
         }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             lanternTap = layout.lantern.contains(event.x, event.y)
-            menuTap = layout.menu.contains(event.x, event.y)
         }
         val pressed = next and keys.inv()
-        if (pressed != 0 || lanternTap || menuTap) {
-            performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        }
+        if (pressed != 0 || lanternTap) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         keys = next
         onKeys?.invoke(keys)
-        if (lanternTap) onLantern?.invoke()
-        if (menuTap) onMenu?.invoke()
+        if (lanternTap) {
+            pulseLantern()
+            onLantern?.invoke()
+        }
         invalidate()
         return true
     }

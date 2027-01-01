@@ -18,37 +18,39 @@ def controls(width, strip_top, strip_bottom, inset_left, inset_right, inset_bott
     inner_w = right - left
     inner_h = bottom - top
     gap = max(8.0, inner_w * 0.015)
-    left_w = inner_w * 0.36
-    right_w = inner_w * 0.36
-    center_left = left + left_w + gap
-    center_right = right - right_w - gap
+    left_w = inner_w * 0.34
+    right_w = inner_w * 0.34
+    label_h = min(28.0, inner_h * 0.08)
+    edge = max(gap, inner_w * 0.03)
     dpad_zone = (left, top, left + left_w, bottom)
-    pad = min(dpad_zone[2] - dpad_zone[0], inner_h) * 0.86
+    pad = min(dpad_zone[2] - dpad_zone[0], inner_h - gap * 2) * 0.92
     cx = (dpad_zone[0] + dpad_zone[2]) * 0.5
     cy = (dpad_zone[1] + dpad_zone[3]) * 0.5
     dpad = (cx - pad * 0.5, cy - pad * 0.5, cx + pad * 0.5, cy + pad * 0.5)
-    button = min(right_w, inner_h) * 0.42
-    right_zone_left = right - right_w
-    edge = max(gap, inner_w * 0.03)
+    button = min(right_w * 0.46, (inner_h - label_h - gap * 3) * 0.42)
     a = (right - edge - button, top + gap, right - edge, top + gap + button)
-    b = (right_zone_left, bottom - gap - button, right_zone_left + button, bottom - gap)
-    center_w = max(1.0, center_right - center_left)
-    item_h = max(1.0, (inner_h - gap * 5) / 4)
-    item_w = min(center_w, item_h * 2.4)
-
-    def center_item(index):
-        item_top = top + gap + index * (item_h + gap)
-        item_left = (center_left + center_right - item_w) * 0.5
-        return (item_left, item_top, item_left + item_w, item_top + item_h)
-
+    a_label = (a[0], a[3] + 2, a[2], a[3] + 2 + label_h)
+    b = (right - right_w, a_label[3] + gap, right - right_w + button, a_label[3] + gap + button)
+    b_label = (b[0], b[3] + 2, b[2], b[3] + 2 + label_h)
+    lantern_size = min(inner_h * 0.28, inner_w * 0.16)
+    mid = (left + right) * 0.5
+    lantern = (mid - lantern_size * 0.5, top + gap, mid + lantern_size * 0.5, top + gap + lantern_size)
+    pill_w = min(inner_w * 0.16, 150.0)
+    pill_h = min(inner_h * 0.12, 46.0)
+    pills_bottom = bottom - gap - label_h
+    select = (mid - gap * 0.5 - pill_w, pills_bottom - pill_h, mid - gap * 0.5, pills_bottom)
+    start = (mid + gap * 0.5, pills_bottom - pill_h, mid + gap * 0.5 + pill_w, pills_bottom)
     return {
         "dpad": dpad,
         "a": a,
         "b": b,
-        "lantern": center_item(0),
-        "start": center_item(1),
-        "select": center_item(2),
-        "menu": center_item(3),
+        "lantern": lantern,
+        "start": start,
+        "select": select,
+        "aLabel": a_label,
+        "bLabel": b_label,
+        "startLabel": (start[0], start[3] + 2, start[2], start[3] + 2 + label_h),
+        "selectLabel": (select[0], select[3] + 2, select[2], select[3] + 2 + label_h),
     }
 
 
@@ -112,17 +114,21 @@ def render(width, height, path, shot: Path | None, inset_bottom=48):
         draw.text((cx, cy), label, fill=(232, 240, 216), font=font if ellipse or label == "D" else small, anchor="mm")
 
     dpad = rects["dpad"]
-    arm = (dpad[2] - dpad[0]) * 0.18
+    arm = (dpad[2] - dpad[0]) * 0.17
     cx = (dpad[0] + dpad[2]) / 2
     cy = (dpad[1] + dpad[3]) / 2
-    draw.rounded_rectangle((cx - arm, dpad[1], cx + arm, dpad[3]), radius=12, fill=(42, 70, 56))
-    draw.rounded_rectangle((dpad[0], cy - arm, dpad[2], cy + arm), radius=12, fill=(42, 70, 56))
-    box(rects["a"], "A", ellipse=True)
-    box(rects["b"], "B", ellipse=True)
-    box(rects["lantern"], "Lantern")
-    box(rects["start"], "Start")
-    box(rects["select"], "Select")
-    box(rects["menu"], "Menu")
+    draw.rounded_rectangle((cx - arm, dpad[1], cx + arm, dpad[3]), radius=10, fill=(36, 53, 44))
+    draw.rounded_rectangle((dpad[0], cy - arm, dpad[2], cy + arm), radius=10, fill=(36, 53, 44))
+    draw.ellipse((cx - 10, cy - 10, cx + 10, cy + 10), fill=(26, 36, 30))
+    draw.ellipse(rects["a"], fill=(36, 53, 44), outline=(224, 162, 74), width=3)
+    draw.ellipse(rects["b"], fill=(36, 53, 44), outline=(224, 162, 74), width=3)
+    draw.ellipse(rects["lantern"], fill=(224, 162, 74))
+    draw.rounded_rectangle(rects["select"], radius=20, fill=(36, 53, 44))
+    draw.rounded_rectangle(rects["start"], radius=20, fill=(36, 53, 44))
+    for key, label in (("aLabel", "A"), ("bLabel", "B"), ("selectLabel", "Select"), ("startLabel", "Start")):
+        rect = rects[key]
+        draw.text(((rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2), label, fill=(243, 230, 196), font=small, anchor="mm")
+    draw.text((width - 36, 28), "⚙", fill=(224, 162, 74), font=font, anchor="mm")
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path)
     print(f"{path} {width}x{height} game={game_h} controls={height - game_h}")

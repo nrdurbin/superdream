@@ -30,6 +30,10 @@ data class ControlRects(
     val select: Box,
     val lantern: Box,
     val menu: Box,
+    val aLabel: Box,
+    val bLabel: Box,
+    val startLabel: Box,
+    val selectLabel: Box,
 ) {
     fun buttons(): List<Pair<String, Box>> = listOf(
         "dpad" to dpad,
@@ -38,7 +42,10 @@ data class ControlRects(
         "start" to start,
         "select" to select,
         "lantern" to lantern,
-        "menu" to menu,
+        "aLabel" to aLabel,
+        "bLabel" to bLabel,
+        "startLabel" to startLabel,
+        "selectLabel" to selectLabel,
     )
 }
 
@@ -64,13 +71,13 @@ object ControlLayout {
         val innerH = strip.height
         val gap = max(8f, innerW * 0.015f)
 
-        val leftW = innerW * 0.36f
-        val rightW = innerW * 0.36f
-        val centerLeft = left + leftW + gap
-        val centerRight = right - rightW - gap
+        val leftW = innerW * 0.34f
+        val rightW = innerW * 0.34f
+        val labelH = min(28f, innerH * 0.08f)
+        val edge = max(gap, innerW * 0.03f)
 
         val dpadZone = Box(left, top, left + leftW, bottom)
-        val pad = min(dpadZone.width, innerH) * 0.86f
+        val pad = min(dpadZone.width, innerH - gap * 2f) * 0.92f
         val dpad = Box(
             dpadZone.centerX - pad * 0.5f,
             dpadZone.centerY - pad * 0.5f,
@@ -78,20 +85,30 @@ object ControlLayout {
             dpadZone.centerY + pad * 0.5f,
         )
 
-        val button = min(rightW, innerH) * 0.42f
-        val rightZoneLeft = right - rightW
-        val edge = max(gap, innerW * 0.03f)
+        val button = min(rightW * 0.46f, (innerH - labelH - gap * 3f) * 0.42f)
         val a = Box(right - edge - button, top + gap, right - edge, top + gap + button)
-        val b = Box(rightZoneLeft, bottom - gap - button, rightZoneLeft + button, bottom - gap)
+        val aLabel = Box(a.left, a.bottom + 2f, a.right, a.bottom + 2f + labelH)
+        val b = Box(right - rightW, aLabel.bottom + gap, right - rightW + button, aLabel.bottom + gap + button)
+        val bLabel = Box(b.left, b.bottom + 2f, b.right, b.bottom + 2f + labelH)
 
-        val centerW = (centerRight - centerLeft).coerceAtLeast(1f)
-        val itemH = ((innerH - gap * 5f) / 4f).coerceAtLeast(1f)
-        val itemW = min(centerW, itemH * 2.4f)
-        fun centerItem(index: Int): Box {
-            val itemTop = top + gap + index * (itemH + gap)
-            val itemLeft = (centerLeft + centerRight - itemW) * 0.5f
-            return Box(itemLeft, itemTop, itemLeft + itemW, itemTop + itemH)
-        }
+        val lanternSize = min(innerH * 0.28f, innerW * 0.16f)
+        val lantern = Box(
+            strip.centerX - lanternSize * 0.5f,
+            top + gap,
+            strip.centerX + lanternSize * 0.5f,
+            top + gap + lanternSize,
+        )
+
+        val pillW = min(innerW * 0.16f, 150f)
+        val pillH = min(innerH * 0.12f, 46f)
+        val pillsBottom = bottom - gap - labelH
+        val select = Box(strip.centerX - gap * 0.5f - pillW, pillsBottom - pillH, strip.centerX - gap * 0.5f, pillsBottom)
+        val start = Box(strip.centerX + gap * 0.5f, pillsBottom - pillH, strip.centerX + gap * 0.5f + pillW, pillsBottom)
+        val selectLabel = Box(select.left, select.bottom + 2f, select.right, select.bottom + 2f + labelH)
+        val startLabel = Box(start.left, start.bottom + 2f, start.right, start.bottom + 2f + labelH)
+
+        // Menu lives in the game area's top-right corner, outside this strip.
+        val menu = Box(0f, 0f, 0f, 0f)
 
         return ControlRects(
             strip = strip,
@@ -99,10 +116,14 @@ object ControlLayout {
             dpad = dpad,
             a = a,
             b = b,
-            lantern = centerItem(0),
-            start = centerItem(1),
-            select = centerItem(2),
-            menu = centerItem(3),
+            lantern = lantern,
+            start = start,
+            select = select,
+            menu = menu,
+            aLabel = aLabel,
+            bLabel = bLabel,
+            startLabel = startLabel,
+            selectLabel = selectLabel,
         )
     }
 

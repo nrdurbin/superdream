@@ -47,10 +47,16 @@ class MainActivity : Activity() {
             onLantern = {
                 lantern = !lantern
                 renderer.lantern = lantern
-                lanternLabel = if (lantern) "Weave" else "Lantern"
+                lanternActive = lantern
                 invalidate()
             }
-            onMenu = { showMenu() }
+        }
+        val menuButton = TextView(this).apply {
+            text = "⚙"
+            textSize = 20f
+            setTextColor(0xFFE0A24A.toInt())
+            setPadding(18, 10, 18, 10)
+            setOnClickListener { showMenu() }
         }
 
         dialogueBox = TextView(this).apply {
@@ -62,6 +68,10 @@ class MainActivity : Activity() {
         }
         val gameArea = FrameLayout(this)
         gameArea.addView(glView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        gameArea.addView(
+            menuButton,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END),
+        )
         gameArea.addView(
             dialogueBox,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {

@@ -17,4 +17,6 @@ object NativeGame {
     external fun copyVideo(buffer: ByteBuffer): Boolean
     external fun drainAudio(pcm: ShortArray, frames: Int): Int
     external fun markers(): FloatArray
+    external fun setHideRomText(hide: Boolean)
+    external fun dialogue(): Array<String>
 }

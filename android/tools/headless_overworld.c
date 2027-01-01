@@ -1,4 +1,5 @@
 #include "GameDriver.h"
+#include "GameRead.h"
 #include "markers.h"
 #include <stdio.h>
 #include <string.h>
@@ -76,6 +77,18 @@ int main(int argc, char **argv) {
     }
     snprintf(path, sizeof(path), "%s_talk.ppm", argv[2]);
     write_ppm(path, gameVideo(), gameWidth(), gameHeight());
+    {
+        uint8_t block[104];
+        if (!gameReadCopy(GameWorkRAM, 0x3F100, block, sizeof(block)) ||
+            block[0] != 'L' || block[4] != 1 ||
+            memcmp(block + 8, "KEEPER", 6) != 0 ||
+            memcmp(block + 24, "THE PATH IS LIT.", 16) != 0) {
+            fprintf(stderr, "published dialogue missing\n");
+            gameClose();
+            return 1;
+        }
+        printf("dialogue %s: %s\n", block + 8, block + 24);
+    }
 
     printf("idle player=(%d,%d) npc=(%d,%d) wisp=(%d,%d)\n",
            idle.player_x, idle.player_y, idle.npc_x, idle.npc_y, idle.wisp_x, idle.wisp_y);

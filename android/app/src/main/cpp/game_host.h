@@ -15,6 +15,8 @@ int lantern_height(void);
 double lantern_rate(void);
 int lantern_frame(void);
 void lantern_markers(LanternMarkers *out);
+void lantern_set_hide_rom_text(int hide);
+int lantern_dialogue(char *speaker, int speaker_cap, char *text, int text_cap, int *page);
 int lantern_drain_audio(int16_t *out, int frames);
 
 #ifdef __cplusplus

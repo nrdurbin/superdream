@@ -81,6 +81,29 @@ Java_app_lanternloom_game_NativeGame_drainAudio(JNIEnv *env, jobject thiz, jshor
     return frames;
 }
 
+JNIEXPORT void JNICALL
+Java_app_lanternloom_game_NativeGame_setHideRomText(JNIEnv *env, jobject thiz, jboolean hide) {
+    (void)env;
+    (void)thiz;
+    lantern_set_hide_rom_text(hide ? 1 : 0);
+}
+
+JNIEXPORT jobjectArray JNICALL
+Java_app_lanternloom_game_NativeGame_dialogue(JNIEnv *env, jobject thiz) {
+    (void)thiz;
+    char speaker[16];
+    char text[80];
+    int page = 0;
+    int open = lantern_dialogue(speaker, sizeof(speaker), text, sizeof(text), &page);
+    jclass string_class = (*env)->FindClass(env, "java/lang/String");
+    jobjectArray out = (*env)->NewObjectArray(env, 3, string_class, NULL);
+    if (!out) return NULL;
+    (*env)->SetObjectArrayElement(env, out, 0, (*env)->NewStringUTF(env, open ? "1" : "0"));
+    (*env)->SetObjectArrayElement(env, out, 1, (*env)->NewStringUTF(env, speaker));
+    (*env)->SetObjectArrayElement(env, out, 2, (*env)->NewStringUTF(env, text));
+    return out;
+}
+
 JNIEXPORT jfloatArray JNICALL
 Java_app_lanternloom_game_NativeGame_markers(JNIEnv *env, jobject thiz) {
     (void)thiz;

@@ -39,5 +39,26 @@ for name in ("idle", "walk", "talk"):
     else:
         png.write_bytes(data)
     print(f"screenshot {png}")
+talk = out / "overworld_talk.png"
+if Image and talk.exists():
+    frame = Image.open(talk).convert("RGB").resize((240, 160), Image.NEAREST)
+    # Zoom crop for a 1080x1800 game area: height scale 11, visible width ~98 px, centered on the keeper.
+    scale = 11
+    visible = min(240, 1080 // scale)
+    cam = max(0, min(240 - visible, 55 - visible // 2))
+    crop = frame.crop((cam, 0, cam + visible, 160)).resize((visible * scale, 160 * scale), Image.NEAREST)
+    canvas = Image.new("RGB", (1080, 1800), (16, 24, 20))
+    canvas.paste(crop, ((1080 - crop.width) // 2, (1800 - crop.height) // 2))
+    from PIL import ImageDraw, ImageFont
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle((24, 1540, 1056, 1776), radius=18, fill=(27, 36, 32))
+    try:
+        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 42)
+    except Exception:
+        font = ImageFont.load_default()
+    draw.text((56, 1570), "KEEPER", fill=(246, 241, 222), font=font)
+    draw.text((56, 1640), "THE PATH IS LIT.", fill=(246, 241, 222), font=font)
+    canvas.save(out / "overworld_talk_overlay.png")
+    print(f"screenshot {out / 'overworld_talk_overlay.png'}")
 PY
 echo "verified Lantern & Loom overworld"

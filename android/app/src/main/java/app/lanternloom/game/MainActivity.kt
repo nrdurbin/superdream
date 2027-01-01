@@ -6,8 +6,11 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.opengl.GLSurfaceView
 import android.os.Bundle
+import android.view.Gravity
 import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.io.File
@@ -19,11 +22,12 @@ class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: ClassicRenderer
     private lateinit var pad: TouchPadView
+    private lateinit var dialogueBox: TextView
     @Volatile private var running = false
     @Volatile private var keys = 0
     @Volatile private var lantern = false
     @Volatile private var frameCount = 0
-    private var fitWholeScreen = false
+    @Volatile private var fitWholeScreen = false
     private var fourWay = true
     private var loop: Thread? = null
     private var audio: AudioTrack? = null
@@ -49,11 +53,29 @@ class MainActivity : Activity() {
             onMenu = { showMenu() }
         }
 
+        dialogueBox = TextView(this).apply {
+            setTextColor(0xFFF6F1DE.toInt())
+            textSize = 22f
+            setPadding(36, 28, 36, 28)
+            setBackgroundColor(0xE61B2420.toInt())
+            visibility = android.view.View.GONE
+        }
+        val gameArea = FrameLayout(this)
+        gameArea.addView(glView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        gameArea.addView(
+            dialogueBox,
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
+                leftMargin = 24
+                rightMargin = 24
+                bottomMargin = 24
+            },
+        )
+
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(0xFF101814.toInt())
         }
-        root.addView(glView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f))
+        root.addView(gameArea, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f))
         root.addView(pad, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
@@ -108,6 +130,7 @@ class MainActivity : Activity() {
             val frameNs = (1_000_000_000.0 / 59.7275).toLong()
             var next = System.nanoTime()
             while (running) {
+                NativeGame.setHideRomText(!fitWholeScreen)
                 NativeGame.step(keys)
                 video.clear()
                 if (NativeGame.copyVideo(video)) {
@@ -125,6 +148,16 @@ class MainActivity : Activity() {
                     renderer.wispY = markers[6]
                 }
                 frameCount = NativeGame.frame()
+                val line = NativeGame.dialogue()
+                val showOverlay = !fitWholeScreen && line[0] == "1"
+                runOnUiThread {
+                    if (showOverlay) {
+                        dialogueBox.text = "${line[1]}\n${line[2]}"
+                        dialogueBox.visibility = android.view.View.VISIBLE
+                    } else {
+                        dialogueBox.visibility = android.view.View.GONE
+                    }
+                }
                 next += frameNs
                 val sleep = next - System.nanoTime()
                 if (sleep > 0) Thread.sleep(sleep / 1_000_000, (sleep % 1_000_000).toInt())

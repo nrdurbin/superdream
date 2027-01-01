@@ -114,17 +114,17 @@
     },
     "android/app/src/main/cpp/game_host.c": {
       "license": "MIT",
-      "sha256": "f498a947111885415bc6f6c85e6f1c7cd1abf59c965e262284b8f236395562a7",
+      "sha256": "b6bab33106aba8bccac88f439dc88c58365da32298f0854e2a5df6614a3f956a",
       "source": "android/app/src/main/cpp/game_host.c"
     },
     "android/app/src/main/cpp/game_host.h": {
       "license": "MIT",
-      "sha256": "559a6fa96e62d3895bf8deda4f9f78edb48b1bd0d5695eea988c2bf327efb2c7",
+      "sha256": "aa6ee65c27dcdd2524a640b6db3d57e6475b862c51c180cbde3a967a90ad5068",
       "source": "android/app/src/main/cpp/game_host.h"
     },
     "android/app/src/main/cpp/jni_bridge.c": {
       "license": "MIT",
-      "sha256": "cb5f12b36716aa19641a4babdb84bfa94d0522207203ff7a617d2a36a741a9e3",
+      "sha256": "922c837b7769a2727418de8a54be1c594e9cb30465de26ef74c6c2d6794b901c",
       "source": "android/app/src/main/cpp/jni_bridge.c"
     },
     "android/app/src/main/cpp/markers.c": {
@@ -154,12 +154,12 @@
     },
     "android/app/src/main/java/app/lanternloom/game/MainActivity.kt": {
       "license": "MIT",
-      "sha256": "cdd74a5cda6781f3b32b827a2ffa5e6ffb9d6274d6ff0c9ed6d04b3bcc4b76bd",
+      "sha256": "faf82debb8a7442477947c3b418e5cdb496c3d10bad5beacfc4a41ed09b81e7f",
       "source": "android/app/src/main/java/app/lanternloom/game/MainActivity.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/NativeGame.kt": {
       "license": "MIT",
-      "sha256": "baf3d706d6315e3778ac5064937374c093c3eda4f4d911f7190e43350dbfa95d",
+      "sha256": "b76582726abec198eb8ecf1573d111a12ed6db34cdde5384170814179bc56136",
       "source": "android/app/src/main/java/app/lanternloom/game/NativeGame.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/TouchPadView.kt": {
@@ -229,7 +229,7 @@
     },
     "android/tools/headless_overworld.c": {
       "license": "MIT",
-      "sha256": "7eb597e3fb58d28cf9dac60879d512756af4a5ff5499e5ec58dc265072fe7ca3",
+      "sha256": "3808c24d3f50ce343f079f1ba2ea588988605f35c8a2930a27f3d65a62f61fbe",
       "source": "android/tools/headless_overworld.c"
     },
     "android/tools/headless_relink.sh": {
@@ -254,7 +254,7 @@
     },
     "android/tools/verify_overworld.sh": {
       "license": "MIT",
-      "sha256": "0df501d36e6662e75dbb5be1014aaf9dae37196c711fc87332fc97a0893e1706",
+      "sha256": "06cecce37beb364567647d722485db6857f511f5f2dddb53082b50cb95a48d6c",
       "source": "android/tools/verify_overworld.sh"
     },
     "android/tools/verify_sunseed.sh": {
@@ -314,7 +314,7 @@
     },
     "game/cartridge/game.c": {
       "license": "MIT",
-      "sha256": "858035fad79af36d650f74224df9cc4f2c581b0bf418885a77161ec2a16a9043",
+      "sha256": "29f6c1283eae5b930b55ceded5200594174d9d3dd9b9a8018093a1960fa0c213",
       "source": "game/cartridge/game.c"
     },
     "game/cartridge/gba.ld": {

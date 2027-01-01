@@ -36,6 +36,36 @@ static u16 shadow[240 * 160];
 static int px, py, wx, wy, facing, talk, wisp_t, wisp_dir;
 static int old_px, old_py, old_wx, old_wy, old_talk;
 
+/* Host protocol in unused EWRAM. 0x0203F000 is the zoom/hide flag.
+   0x0203F100 publishes the current dialogue for the Android overlay. */
+#define HOST_FLAGS ((volatile u8 *)0x0203F000)
+#define DIALOGUE ((volatile u8 *)0x0203F100)
+
+static void publish_dialogue(void) {
+    const char *speaker = talk ? "KEEPER" : "";
+    const char *text = talk ? "THE PATH IS LIT." : "";
+    DIALOGUE[0] = 'L';
+    DIALOGUE[1] = 'L';
+    DIALOGUE[2] = 'T';
+    DIALOGUE[3] = 'X';
+    DIALOGUE[4] = talk ? 1 : 0;
+    DIALOGUE[5] = 0;
+    int i = 0;
+    while (speaker[i] && i < 15) {
+        DIALOGUE[8 + i] = (u8)speaker[i];
+        i++;
+    }
+    DIALOGUE[6] = (u8)i;
+    DIALOGUE[8 + i] = 0;
+    i = 0;
+    while (text[i] && i < 79) {
+        DIALOGUE[24 + i] = (u8)text[i];
+        i++;
+    }
+    DIALOGUE[7] = (u8)i;
+    DIALOGUE[24 + i] = 0;
+}
+
 static void wait_vblank(void) {
     while (VCOUNT >= 160) {}
     while (VCOUNT < 160) {}
@@ -169,7 +199,8 @@ static void place_actors(void) {
     cross(px + 5, py + 5, obj_palette[1]);
     cross(53, 69, obj_palette[2]);
     cross(wx + 5, wy + 5, obj_palette[3]);
-    if (talk) show_talk();
+    if (talk && HOST_FLAGS[0] == 0) show_talk();
+    publish_dialogue();
     old_px = px;
     old_py = py;
     old_wx = wx;

@@ -1,4 +1,5 @@
 #include "GameDriver.h"
+#include "GameRead.h"
 #include "markers.h"
 #include <string.h>
 
@@ -30,6 +31,33 @@ int lantern_frame(void) {
 }
 
 void lantern_markers(LanternMarkers *out) { *out = g_markers; }
+
+void lantern_set_hide_rom_text(int hide) {
+    if (!core) return;
+    core->busWrite8(core, 0x0203F000, hide ? 1 : 0);
+}
+
+int lantern_dialogue(char *speaker, int speaker_cap, char *text, int text_cap, int *page) {
+    uint8_t block[104];
+    if (!gameReadCopy(GameWorkRAM, 0x3F100, block, sizeof(block))) return 0;
+    if (block[0] != 'L' || block[1] != 'L' || block[2] != 'T' || block[3] != 'X') return 0;
+    int speaker_len = block[6];
+    int text_len = block[7];
+    if (speaker_len > 15) speaker_len = 15;
+    if (text_len > 79) text_len = 79;
+    if (speaker && speaker_cap > 0) {
+        int n = speaker_len < speaker_cap - 1 ? speaker_len : speaker_cap - 1;
+        memcpy(speaker, block + 8, (size_t)n);
+        speaker[n] = 0;
+    }
+    if (text && text_cap > 0) {
+        int n = text_len < text_cap - 1 ? text_len : text_cap - 1;
+        memcpy(text, block + 24, (size_t)n);
+        text[n] = 0;
+    }
+    if (page) *page = block[5];
+    return block[4] ? 1 : 0;
+}
 
 // Drain resampled audio as interleaved stereo int16 at 48 kHz.
 int lantern_drain_audio(int16_t *out, int frames) {

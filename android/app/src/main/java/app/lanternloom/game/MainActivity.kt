@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     @Volatile private var lantern = false
     @Volatile private var frameCount = 0
     private var fitWholeScreen = false
+    private var fourWay = true
     private var loop: Thread? = null
     private var audio: AudioTrack? = null
 
@@ -145,15 +146,21 @@ class MainActivity : Activity() {
 
     private fun showMenu() {
         val scaleLabel = if (fitWholeScreen) "Scale: fit whole screen" else "Scale: fill game height"
+        val padLabel = if (fourWay) "4-way d-pad: on" else "4-way d-pad: off"
         android.app.AlertDialog.Builder(this)
             .setTitle("Menu")
             .setMessage("Frame $frameCount")
-            .setItems(arrayOf(scaleLabel, "Licenses")) { _, which ->
-                if (which == 0) {
-                    fitWholeScreen = !fitWholeScreen
-                    renderer.fitWholeScreen = fitWholeScreen
-                } else {
-                    showLicenses()
+            .setItems(arrayOf(scaleLabel, padLabel, "Licenses")) { _, which ->
+                when (which) {
+                    0 -> {
+                        fitWholeScreen = !fitWholeScreen
+                        renderer.fitWholeScreen = fitWholeScreen
+                    }
+                    1 -> {
+                        fourWay = !fourWay
+                        pad.fourWay = fourWay
+                    }
+                    else -> showLicenses()
                 }
             }
             .setNegativeButton("Close", null)

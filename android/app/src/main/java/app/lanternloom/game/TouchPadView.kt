@@ -8,7 +8,6 @@ import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
-import kotlin.math.abs
 
 class TouchPadView @JvmOverloads constructor(
     context: Context,
@@ -18,6 +17,8 @@ class TouchPadView @JvmOverloads constructor(
     var onLantern: (() -> Unit)? = null
     var onMenu: (() -> Unit)? = null
     var lanternLabel: String = "Lantern"
+    var fourWay: Boolean = true
+    private var dpadMask = 0
 
     private var keys = 0
     private var insetLeft = 0f
@@ -72,12 +73,17 @@ class TouchPadView @JvmOverloads constructor(
     }
 
     private fun drawDpad(canvas: Canvas, box: Box) {
-        val rect = box.toRect()
-        canvas.drawRoundRect(rect, box.width * 0.18f, box.width * 0.18f, fill)
-        canvas.drawRoundRect(rect, box.width * 0.18f, box.width * 0.18f, ring)
-        val arm = box.width * 0.16f
-        canvas.drawRect(box.centerX - arm, box.top + 10f, box.centerX + arm, box.bottom - 10f, fill)
-        canvas.drawRect(box.left + 10f, box.centerY - arm, box.right - 10f, box.centerY + arm, fill)
+        val arm = box.width * 0.18f
+        val radius = arm * 0.45f
+        canvas.drawRoundRect(
+            RectF(box.centerX - arm, box.top, box.centerX + arm, box.bottom),
+            radius, radius, fill,
+        )
+        canvas.drawRoundRect(
+            RectF(box.left, box.centerY - arm, box.right, box.centerY + arm),
+            radius, radius, fill,
+        )
+        canvas.drawCircle(box.centerX, box.centerY, arm * 0.72f, ring)
     }
 
     private fun drawOval(canvas: Canvas, box: Box, label: String) {
@@ -99,6 +105,7 @@ class TouchPadView @JvmOverloads constructor(
         var menuTap = false
         val ending = event.actionMasked == MotionEvent.ACTION_UP ||
             event.actionMasked == MotionEvent.ACTION_CANCEL
+        if (ending) dpadMask = 0
         if (!ending) {
             for (i in 0 until event.pointerCount) {
                 if (event.actionMasked == MotionEvent.ACTION_POINTER_UP && i == event.actionIndex) continue
@@ -126,15 +133,14 @@ class TouchPadView @JvmOverloads constructor(
     private fun hit(layout: ControlRects, x: Float, y: Float): Int {
         var mask = 0
         if (layout.dpadZone.contains(x, y)) {
-            val dx = x - layout.dpad.centerX
-            val dy = y - layout.dpad.centerY
-            val dead = layout.dpad.width * 0.08f
-            if (abs(dx) > dead || abs(dy) > dead) {
-                if (dx < -dead * 0.35f) mask = mask or GameKeys.LEFT
-                if (dx > dead * 0.35f) mask = mask or GameKeys.RIGHT
-                if (dy < -dead * 0.35f) mask = mask or GameKeys.UP
-                if (dy > dead * 0.35f) mask = mask or GameKeys.DOWN
-            }
+            dpadMask = ControlLayout.dpadMask(
+                x - layout.dpad.centerX,
+                y - layout.dpad.centerY,
+                layout.dpad.width * 0.5f,
+                dpadMask,
+                fourWay,
+            )
+            mask = mask or dpadMask
         }
         if (layout.a.contains(x, y)) mask = mask or GameKeys.A
         if (layout.b.contains(x, y)) mask = mask or GameKeys.B

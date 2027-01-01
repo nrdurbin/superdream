@@ -1,6 +1,8 @@
 package app.lanternloom.game
 
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -78,7 +80,8 @@ object ControlLayout {
 
         val button = min(rightW, innerH) * 0.42f
         val rightZoneLeft = right - rightW
-        val a = Box(right - button, top + gap, right, top + gap + button)
+        val edge = max(gap, innerW * 0.03f)
+        val a = Box(right - edge - button, top + gap, right - edge, top + gap + button)
         val b = Box(rightZoneLeft, bottom - gap - button, rightZoneLeft + button, bottom - gap)
 
         val centerW = (centerRight - centerLeft).coerceAtLeast(1f)
@@ -101,6 +104,67 @@ object ControlLayout {
             select = centerItem(2),
             menu = centerItem(3),
         )
+    }
+
+    fun dpadMask(dx: Float, dy: Float, radius: Float, previous: Int, fourWay: Boolean): Int {
+        val dist = hypot(dx, dy)
+        val dead = radius * 0.22f
+        if (dist < dead) return 0
+        var angle = Math.toDegrees(atan2(dy.toDouble(), dx.toDouble())).toFloat()
+        if (angle < 0f) angle += 360f
+        val previousCenter = centerFor(previous)
+        val half = if (previousCenter != null && angleDistance(angle, previousCenter) <= 35f + 8f) 35f + 8f else 35f
+        val cardinal = nearestCardinal(angle)
+        val chosen = if (angleDistance(angle, cardinal) <= half) {
+            cardinal
+        } else if (fourWay) {
+            if (abs(dx) >= abs(dy)) {
+                if (dx >= 0f) 0f else 180f
+            } else {
+                if (dy >= 0f) 90f else 270f
+            }
+        } else {
+            nearestDiagonal(angle)
+        }
+        return maskFor(chosen)
+    }
+
+    private fun nearestCardinal(angle: Float): Float {
+        val centers = floatArrayOf(0f, 90f, 180f, 270f)
+        return centers.minBy { angleDistance(angle, it) }
+    }
+
+    private fun nearestDiagonal(angle: Float): Float {
+        val centers = floatArrayOf(45f, 135f, 225f, 315f)
+        return centers.minBy { angleDistance(angle, it) }
+    }
+
+    private fun centerFor(mask: Int): Float? = when (mask and (GameKeys.LEFT or GameKeys.RIGHT or GameKeys.UP or GameKeys.DOWN)) {
+        GameKeys.RIGHT -> 0f
+        GameKeys.DOWN -> 90f
+        GameKeys.LEFT -> 180f
+        GameKeys.UP -> 270f
+        GameKeys.RIGHT or GameKeys.DOWN -> 45f
+        GameKeys.LEFT or GameKeys.DOWN -> 135f
+        GameKeys.LEFT or GameKeys.UP -> 225f
+        GameKeys.RIGHT or GameKeys.UP -> 315f
+        else -> null
+    }
+
+    private fun maskFor(center: Float): Int = when (center) {
+        0f -> GameKeys.RIGHT
+        90f -> GameKeys.DOWN
+        180f -> GameKeys.LEFT
+        270f -> GameKeys.UP
+        45f -> GameKeys.RIGHT or GameKeys.DOWN
+        135f -> GameKeys.LEFT or GameKeys.DOWN
+        225f -> GameKeys.LEFT or GameKeys.UP
+        else -> GameKeys.RIGHT or GameKeys.UP
+    }
+
+    private fun angleDistance(a: Float, b: Float): Float {
+        val d = abs(a - b) % 360f
+        return if (d > 180f) 360f - d else d
     }
 
     fun overlappingPairs(rects: ControlRects): List<String> {

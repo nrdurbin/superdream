@@ -144,7 +144,7 @@
     },
     "android/app/src/main/java/app/lanternloom/game/ControlLayout.kt": {
       "license": "MIT",
-      "sha256": "59541e761b1666468a0576e73e75a90700aca89e0aa9bdeb734605a11cc6e685",
+      "sha256": "b24c398764078e8c65f373e20e7ba182c909c592af57e67974bc9de70e0f3cde",
       "source": "android/app/src/main/java/app/lanternloom/game/ControlLayout.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/GameKeys.kt": {
@@ -154,7 +154,7 @@
     },
     "android/app/src/main/java/app/lanternloom/game/MainActivity.kt": {
       "license": "MIT",
-      "sha256": "b64a7d3b4d77eae2d70250d2ba7b411cf2f07334fef3f36b4f014b02f7a965a1",
+      "sha256": "cdd74a5cda6781f3b32b827a2ffa5e6ffb9d6274d6ff0c9ed6d04b3bcc4b76bd",
       "source": "android/app/src/main/java/app/lanternloom/game/MainActivity.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/NativeGame.kt": {
@@ -164,7 +164,7 @@
     },
     "android/app/src/main/java/app/lanternloom/game/TouchPadView.kt": {
       "license": "MIT",
-      "sha256": "c3783b127d64115c5140bc1f90b17147fac97c85f0b87f2c69e6e3b8a309ef0e",
+      "sha256": "7b880bdb2994556047ce5ba178e0ed85e4f10a170a87f83beb799830a7ecbb79",
       "source": "android/app/src/main/java/app/lanternloom/game/TouchPadView.kt"
     },
     "android/app/src/main/res/drawable/ic_lantern.xml": {
@@ -249,7 +249,7 @@
     },
     "android/tools/preview_layout.py": {
       "license": "MIT",
-      "sha256": "7aef4b40ba3eb76a792904889af6f9ebe2ddfc858f886c42752764ab627ebcd5",
+      "sha256": "0c091ecb9839e9f943a0ad7163d1a2683ad0647a01c3c33e2ca4213cd0c9e938",
       "source": "android/tools/preview_layout.py"
     },
     "android/tools/verify_overworld.sh": {

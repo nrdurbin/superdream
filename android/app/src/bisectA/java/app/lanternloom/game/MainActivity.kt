@@ -154,10 +154,12 @@ class MainActivity : Activity() {
                 }
                 frameCount = NativeGame.frame()
                 val line = NativeGame.dialogue()
-                val showOverlay = !fitWholeScreen && line[0] == "1"
+                val showOverlay = !fitWholeScreen && line != null && line[0] == "1"
+                val speaker = line?.getOrNull(1).orEmpty()
+                val body = line?.getOrNull(2).orEmpty()
                 runOnUiThread {
                     if (showOverlay) {
-                        dialogueBox.text = "${line[1]}\n${line[2]}"
+                        dialogueBox.text = "$speaker\n$body"
                         dialogueBox.visibility = android.view.View.VISIBLE
                     } else {
                         dialogueBox.visibility = android.view.View.GONE

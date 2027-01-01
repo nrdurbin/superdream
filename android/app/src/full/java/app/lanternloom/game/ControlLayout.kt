@@ -85,11 +85,17 @@ object ControlLayout {
             dpadZone.centerY + pad * 0.5f,
         )
 
-        val button = min(rightW * 0.46f, (innerH - labelH - gap * 3f) * 0.42f).coerceAtLeast(1f)
+        val stackGaps = gap * 3f + 4f + labelH * 2f
+        val button = min(rightW * 0.46f, (innerH - stackGaps) * 0.5f).coerceAtLeast(1f)
         val a = Box(right - edge - button, top + gap, right - edge, top + gap + button)
         val aLabel = Box(a.left, a.bottom + 2f, a.right, a.bottom + 2f + labelH)
-        val b = Box(right - rightW, aLabel.bottom + gap, right - rightW + button, aLabel.bottom + gap + button)
-        val bLabel = Box(b.left, b.bottom + 2f, b.right, b.bottom + 2f + labelH)
+        var bTop = aLabel.bottom + gap
+        if (bTop + button + 2f + labelH > bottom - gap) {
+            bTop = (bottom - gap - labelH - 2f - button).coerceAtLeast(aLabel.bottom + gap)
+        }
+        val b = Box(right - rightW, bTop, right - rightW + button, bTop + button)
+        val bLabelBottom = min(bottom - gap, b.bottom + 2f + labelH)
+        val bLabel = Box(b.left, b.bottom + 2f, b.right, bLabelBottom.coerceAtLeast(b.bottom + 3f))
 
         val lanternSize = min(innerH * 0.28f, innerW * 0.16f).coerceAtLeast(1f)
         val lantern = Box(

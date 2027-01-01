@@ -18,5 +18,5 @@ object NativeGame {
     external fun drainAudio(pcm: ShortArray, frames: Int): Int
     external fun markers(): FloatArray
     external fun setHideRomText(hide: Boolean)
-    external fun dialogue(): Array<String>
+    external fun dialogue(): Array<String>?
 }

@@ -13,6 +13,7 @@ add_library(lantern SHARED
     game_host.c
     markers.c
     crash_handler.c
+    dialogue.c
 )
 
 target_include_directories(lantern PRIVATE

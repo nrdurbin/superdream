@@ -27,11 +27,16 @@ def controls(width, strip_top, strip_bottom, inset_left, inset_right, inset_bott
     cx = (dpad_zone[0] + dpad_zone[2]) * 0.5
     cy = (dpad_zone[1] + dpad_zone[3]) * 0.5
     dpad = (cx - pad * 0.5, cy - pad * 0.5, cx + pad * 0.5, cy + pad * 0.5)
-    button = min(right_w * 0.46, (inner_h - label_h - gap * 3) * 0.42)
+    stack_gaps = gap * 3 + 4 + label_h * 2
+    button = min(right_w * 0.46, (inner_h - stack_gaps) * 0.5)
     a = (right - edge - button, top + gap, right - edge, top + gap + button)
     a_label = (a[0], a[3] + 2, a[2], a[3] + 2 + label_h)
-    b = (right - right_w, a_label[3] + gap, right - right_w + button, a_label[3] + gap + button)
-    b_label = (b[0], b[3] + 2, b[2], b[3] + 2 + label_h)
+    b_top = a_label[3] + gap
+    if b_top + button + 2 + label_h > bottom - gap:
+        b_top = max(a_label[3] + gap, bottom - gap - label_h - 2 - button)
+    b = (right - right_w, b_top, right - right_w + button, b_top + button)
+    b_label_bottom = min(bottom - gap, b[3] + 2 + label_h)
+    b_label = (b[0], b[3] + 2, b[2], max(b[3] + 3, b_label_bottom))
     lantern_size = min(inner_h * 0.28, inner_w * 0.16)
     mid = (left + right) * 0.5
     lantern = (mid - lantern_size * 0.5, top + gap, mid + lantern_size * 0.5, top + gap + lantern_size)
@@ -77,6 +82,10 @@ def render(width, height, path, shot: Path | None, inset_bottom=48):
     game_h = round(height * 0.75)
     rects = controls(width, game_h, height, 0, 0, inset_bottom)
     check(f"{width}x{height}", rects, width)
+    usable_bottom = height - inset_bottom
+    for name, rect in rects.items():
+        if rect[3] > usable_bottom + 0.5:
+            raise SystemExit(f"{width}x{height} {name} clipped below {usable_bottom}")
     image = Image.new("RGB", (width, height), (16, 24, 20))
     draw = ImageDraw.Draw(image)
     if shot and shot.exists():

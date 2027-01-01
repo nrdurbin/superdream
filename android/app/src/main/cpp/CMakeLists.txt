@@ -37,4 +37,9 @@ target_link_libraries(lantern
     ${android-lib}
     m
 )
-target_link_options(lantern PRIVATE "-L${BLIP_DIR}" "-lblip_buf")
+target_link_options(lantern PRIVATE
+    "-L${BLIP_DIR}"
+    "-lblip_buf"
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,-z,common-page-size=16384"
+)

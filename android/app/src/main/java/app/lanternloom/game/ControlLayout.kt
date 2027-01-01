@@ -67,8 +67,8 @@ object ControlLayout {
         val top = stripTop
         val bottom = (stripBottom - insetBottom).coerceAtLeast(top + 1f)
         val strip = Box(left, top, right, bottom)
-        val innerW = strip.width
-        val innerH = strip.height
+        val innerW = strip.width.coerceAtLeast(1f)
+        val innerH = strip.height.coerceAtLeast(1f)
         val gap = max(8f, innerW * 0.015f)
 
         val leftW = innerW * 0.34f
@@ -77,7 +77,7 @@ object ControlLayout {
         val edge = max(gap, innerW * 0.03f)
 
         val dpadZone = Box(left, top, left + leftW, bottom)
-        val pad = min(dpadZone.width, innerH - gap * 2f) * 0.92f
+        val pad = (min(dpadZone.width, innerH - gap * 2f) * 0.92f).coerceAtLeast(1f)
         val dpad = Box(
             dpadZone.centerX - pad * 0.5f,
             dpadZone.centerY - pad * 0.5f,
@@ -85,13 +85,13 @@ object ControlLayout {
             dpadZone.centerY + pad * 0.5f,
         )
 
-        val button = min(rightW * 0.46f, (innerH - labelH - gap * 3f) * 0.42f)
+        val button = min(rightW * 0.46f, (innerH - labelH - gap * 3f) * 0.42f).coerceAtLeast(1f)
         val a = Box(right - edge - button, top + gap, right - edge, top + gap + button)
         val aLabel = Box(a.left, a.bottom + 2f, a.right, a.bottom + 2f + labelH)
         val b = Box(right - rightW, aLabel.bottom + gap, right - rightW + button, aLabel.bottom + gap + button)
         val bLabel = Box(b.left, b.bottom + 2f, b.right, b.bottom + 2f + labelH)
 
-        val lanternSize = min(innerH * 0.28f, innerW * 0.16f)
+        val lanternSize = min(innerH * 0.28f, innerW * 0.16f).coerceAtLeast(1f)
         val lantern = Box(
             strip.centerX - lanternSize * 0.5f,
             top + gap,
@@ -99,8 +99,8 @@ object ControlLayout {
             top + gap + lanternSize,
         )
 
-        val pillW = min(innerW * 0.16f, 150f)
-        val pillH = min(innerH * 0.12f, 46f)
+        val pillW = min(innerW * 0.16f, 150f).coerceAtLeast(1f)
+        val pillH = min(innerH * 0.12f, 46f).coerceAtLeast(1f)
         val pillsBottom = bottom - gap - labelH
         val select = Box(strip.centerX - gap * 0.5f - pillW, pillsBottom - pillH, strip.centerX - gap * 0.5f, pillsBottom)
         val start = Box(strip.centerX + gap * 0.5f, pillsBottom - pillH, strip.centerX + gap * 0.5f + pillW, pillsBottom)

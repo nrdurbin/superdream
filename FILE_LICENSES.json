@@ -24,7 +24,7 @@
     },
     ".gitignore": {
       "license": "MIT",
-      "sha256": "58063ac47ab19ed6ee9b4819daeb4258034cae18692439b0bef876cfe22a756f",
+      "sha256": "13ef70e6e7584ed44c77261cf7b92ef051214d13bd1b88d82bbdeea73d9d52dc",
       "source": "tools/licensing/kit.gitignore"
     },
     "CONTRIBUTING.md": {
@@ -94,12 +94,12 @@
     },
     "android/app/build.gradle.kts": {
       "license": "MIT",
-      "sha256": "ca1566ccbb708745e4c7c2a6ef567dedc7ceb3c2cf90307bfd6ac796b484af15",
+      "sha256": "d52fa9854eaa0dcdb83e51de482799df995cd7964305f44919e91e6c1a5e0582",
       "source": "android/app/build.gradle.kts"
     },
     "android/app/src/main/AndroidManifest.xml": {
       "license": "MIT",
-      "sha256": "d0809c5c4b69c660966b0151150824ae47354acdf34d22f2859e8e2c628aaff3",
+      "sha256": "2577aef8504703c7c77b8f3e459720d6130a3b7e2c5508a15a86c71fe68908f8",
       "source": "android/app/src/main/AndroidManifest.xml"
     },
     "android/app/src/main/assets/THIRD_PARTY_NOTICES": {
@@ -109,7 +109,7 @@
     },
     "android/app/src/main/cpp/CMakeLists.txt": {
       "license": "MIT",
-      "sha256": "f4d01b99f864b5a200f6756ba6bcc224932107b3bf619d2845fa7bd85a6da2cf",
+      "sha256": "a3e573faa5ed4d19423484b7e119c7141a513e84b7bb90b0585b52f401459926",
       "source": "android/app/src/main/cpp/CMakeLists.txt"
     },
     "android/app/src/main/cpp/game_host.c": {
@@ -144,17 +144,27 @@
     },
     "android/app/src/main/java/app/lanternloom/game/ControlLayout.kt": {
       "license": "MIT",
-      "sha256": "4e4a2af58065f4bc6249143ad0748ec572c80a601def1709f382b67394212e9a",
+      "sha256": "46ae6967d699026fedf1bc1cb7a09df0579a152cd8a8138bc44c5285c6fe13d4",
       "source": "android/app/src/main/java/app/lanternloom/game/ControlLayout.kt"
+    },
+    "android/app/src/main/java/app/lanternloom/game/CrashLog.kt": {
+      "license": "MIT",
+      "sha256": "58ee95d92cfc69ef08144044a2b527bc36139dfe4597445079072dadfde2e6ee",
+      "source": "android/app/src/main/java/app/lanternloom/game/CrashLog.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/GameKeys.kt": {
       "license": "MIT",
       "sha256": "f85d550db89270da55cb72c9cfd0d047137de74bf9ce650fad5d656a22c1bf2e",
       "source": "android/app/src/main/java/app/lanternloom/game/GameKeys.kt"
     },
+    "android/app/src/main/java/app/lanternloom/game/LanternApp.kt": {
+      "license": "MIT",
+      "sha256": "b1d7a740ea1e3155b5d5d63990ff55d915f5a2a185ee69c4fefa0d2ab245a6a2",
+      "source": "android/app/src/main/java/app/lanternloom/game/LanternApp.kt"
+    },
     "android/app/src/main/java/app/lanternloom/game/MainActivity.kt": {
       "license": "MIT",
-      "sha256": "0b7ef13f4571c0af4b913268da55bd6d65d525246b1fc679b5f80aaf9b238a01",
+      "sha256": "f881c00bfa9d7219a4077e2b9699348b462ad1db7901d4e5e3ad8e49f6696538",
       "source": "android/app/src/main/java/app/lanternloom/game/MainActivity.kt"
     },
     "android/app/src/main/java/app/lanternloom/game/NativeGame.kt": {
@@ -162,9 +172,14 @@
       "sha256": "b76582726abec198eb8ecf1573d111a12ed6db34cdde5384170814179bc56136",
       "source": "android/app/src/main/java/app/lanternloom/game/NativeGame.kt"
     },
+    "android/app/src/main/java/app/lanternloom/game/SafePrefs.kt": {
+      "license": "MIT",
+      "sha256": "b1ff8fd231231afedbd819129abd0180190fa01cc7ba3c54517dc303f1ae961d",
+      "source": "android/app/src/main/java/app/lanternloom/game/SafePrefs.kt"
+    },
     "android/app/src/main/java/app/lanternloom/game/TouchPadView.kt": {
       "license": "MIT",
-      "sha256": "14f22567b172c60ee576c02bfda9580d1419a8d00457335567b197216cff159d",
+      "sha256": "e0a7e813b0db40e8a56fd315888241057c4469360c64308f2ae4ddaffaeffefb",
       "source": "android/app/src/main/java/app/lanternloom/game/TouchPadView.kt"
     },
     "android/app/src/main/res/drawable/ic_lantern.xml": {
@@ -176,6 +191,16 @@
       "license": "MIT",
       "sha256": "707bc0173c8824e3b51d4ae280a08a76e8222d7ab0f7d3e279cf0eeae714943a",
       "source": "android/app/src/main/res/values/strings.xml"
+    },
+    "android/app/src/test/java/app/lanternloom/game/LaunchDrawTest.kt": {
+      "license": "MIT",
+      "sha256": "c01422fcec16b6140a9978ae8ef8743777a5c1a207884246e87e710cdac66a71",
+      "source": "android/app/src/test/java/app/lanternloom/game/LaunchDrawTest.kt"
+    },
+    "android/app/src/test/java/app/lanternloom/game/SafePrefsTest.kt": {
+      "license": "MIT",
+      "sha256": "8b827712e43c8ebc7a8d1704a21f1cbe3e7c2e9a0910dda944680aa476223844",
+      "source": "android/app/src/test/java/app/lanternloom/game/SafePrefsTest.kt"
     },
     "android/build.gradle.kts": {
       "license": "MIT",
@@ -214,7 +239,7 @@
     },
     "android/settings.gradle.kts": {
       "license": "MIT",
-      "sha256": "59b9c3002f764ff4e979af0fedda7486d0ae79327ace8ef792ef3c3b6d1a7d85",
+      "sha256": "4724b90f336f4894d8244d40cd7de12a307974f8cc246c4f57a0090553fafdea",
       "source": "android/settings.gradle.kts"
     },
     "android/tools/build_sunseed.py": {
@@ -244,7 +269,7 @@
     },
     "android/tools/prepare_native.sh": {
       "license": "MIT",
-      "sha256": "c5ced5b79e9cc6f4f8ba4ff6b1f7817215476059c9d7c960d74d40a9ed2b7c66",
+      "sha256": "f5bc07ce1130643e5d542454338f02ef66f5505af3a5eb27f734f2955294ea1c",
       "source": "android/tools/prepare_native.sh"
     },
     "android/tools/preview_layout.py": {
@@ -304,8 +329,13 @@
     },
     "docs/lantern-loom/README.md": {
       "license": "MIT",
-      "sha256": "6d6afec7fc2eb080f688b7f582d5b2fff85ccf843e728e048744ae80e1587275",
+      "sha256": "619492559066fa37edf272168471cd94e91d3541d73776b22054e96b87a6916d",
       "source": "docs/lantern-loom/README.md"
+    },
+    "docs/lantern-loom/SIGNING.md": {
+      "license": "MIT",
+      "sha256": "a3ad18d6d1c053b7ab4b8270807504faa090d29c48433cb197f34ba4529fb954",
+      "source": "docs/lantern-loom/SIGNING.md"
     },
     "game/cartridge/build.py": {
       "license": "MIT",

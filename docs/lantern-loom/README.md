@@ -67,7 +67,7 @@ cd android
 ./gradlew :app:assembleDebug
 ```
 
-The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`. Test builds are signed with the persistent key described in `docs/lantern-loom/SIGNING.md`, and Menu shows the version.
 
 `fixture.py` now prefers host `clang -target armv4t-none-eabi` and still falls back to `xcrun clang` on a Mac.
 

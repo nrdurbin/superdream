@@ -1,6 +1,7 @@
 package app.lanternloom.game
 
 import android.app.Activity
+import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -31,11 +32,17 @@ class MainActivity : Activity() {
     private var fourWay = true
     private var loop: Thread? = null
     private var audio: AudioTrack? = null
+    private var versionName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        val prefs = getSharedPreferences("lantern", Context.MODE_PRIVATE)
+        fitWholeScreen = SafePrefs.boolean(prefs, "fitWholeScreen", false)
+        fourWay = SafePrefs.boolean(prefs, "fourWay", true)
+        versionName = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         renderer = ClassicRenderer()
+        renderer.fitWholeScreen = fitWholeScreen
         renderer.mapRows = assets.open("overworld_map.txt").bufferedReader().readLines().filter { it.isNotBlank() }
         glView = GLSurfaceView(this).apply {
             setEGLContextClientVersion(2)
@@ -43,6 +50,7 @@ class MainActivity : Activity() {
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
         }
         pad = TouchPadView(this).apply {
+            this.fourWay = fourWay
             onKeys = { keys = it }
             onLantern = {
                 lantern = !lantern
@@ -94,6 +102,7 @@ class MainActivity : Activity() {
             pad.setInsets(bars.left, bars.right, bars.bottom)
             insets
         }
+        window.decorView.post { showLastCrash(fromLaunch = true) }
     }
 
     override fun onResume() {
@@ -110,70 +119,85 @@ class MainActivity : Activity() {
 
     private fun startLoop() {
         if (running) return
-        val rom = File(filesDir, "LanternLoom.gba")
-        assets.open("LanternLoom.gba").use { input -> rom.outputStream().use { input.copyTo(it) } }
-        val save = File(filesDir, "LanternLoom.sav")
-        if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) return
-        val minBuf = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
-        audio = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_GAME)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            )
-            .setAudioFormat(
-                AudioFormat.Builder()
-                    .setSampleRate(48000)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .build(),
-            )
-            .setBufferSizeInBytes(minBuf.coerceAtLeast(48000 / 5 * 4))
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-            .also { it.play() }
+        try {
+            val rom = File(filesDir, "LanternLoom.gba")
+            assets.open("LanternLoom.gba").use { input -> rom.outputStream().use { input.copyTo(it) } }
+            val save = File(filesDir, "LanternLoom.sav")
+            if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) {
+                showError("The cartridge did not boot.")
+                return
+            }
+            val minBuf = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
+            audio = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_GAME)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build(),
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setSampleRate(48000)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .build(),
+                )
+                .setBufferSizeInBytes(minBuf.coerceAtLeast(48000 / 5 * 4))
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+                .also { it.play() }
+        } catch (error: Throwable) {
+            CrashLog.write(this, error)
+            showError(error.stackTraceToString())
+            return
+        }
         running = true
         loop = thread(name = "lantern-emu") {
-            val video = ByteBuffer.allocateDirect(240 * 160 * 4).order(ByteOrder.nativeOrder())
-            val pcm = ShortArray(2048)
-            val frameNs = (1_000_000_000.0 / 59.7275).toLong()
-            var next = System.nanoTime()
-            while (running) {
-                NativeGame.setHideRomText(!fitWholeScreen)
-                NativeGame.step(keys)
-                video.clear()
-                if (NativeGame.copyVideo(video)) {
-                    renderer.submitFrame(video, NativeGame.width(), NativeGame.height())
-                }
-                val frames = NativeGame.drainAudio(pcm, 800)
-                audio?.write(pcm, 0, frames * 2)
-                val markers = NativeGame.markers()
-                if (markers[0] > 0.5f) {
-                    renderer.playerX = markers[1]
-                    renderer.playerY = markers[2]
-                    renderer.npcX = markers[3]
-                    renderer.npcY = markers[4]
-                    renderer.wispX = markers[5]
-                    renderer.wispY = markers[6]
-                }
-                frameCount = NativeGame.frame()
-                val line = NativeGame.dialogue()
-                val showOverlay = !fitWholeScreen && line[0] == "1"
-                runOnUiThread {
-                    if (showOverlay) {
-                        dialogueBox.text = "${line[1]}\n${line[2]}"
-                        dialogueBox.visibility = android.view.View.VISIBLE
-                    } else {
-                        dialogueBox.visibility = android.view.View.GONE
+            try {
+                val video = ByteBuffer.allocateDirect(240 * 160 * 4).order(ByteOrder.nativeOrder())
+                val pcm = ShortArray(2048)
+                val frameNs = (1_000_000_000.0 / 59.7275).toLong()
+                var next = System.nanoTime()
+                while (running) {
+                    NativeGame.setHideRomText(!fitWholeScreen)
+                    NativeGame.step(keys)
+                    video.clear()
+                    if (NativeGame.copyVideo(video)) {
+                        renderer.submitFrame(video, NativeGame.width(), NativeGame.height())
                     }
+                    val frames = NativeGame.drainAudio(pcm, 800)
+                    audio?.write(pcm, 0, frames * 2)
+                    val markers = NativeGame.markers()
+                    if (markers[0] > 0.5f) {
+                        renderer.playerX = markers[1]
+                        renderer.playerY = markers[2]
+                        renderer.npcX = markers[3]
+                        renderer.npcY = markers[4]
+                        renderer.wispX = markers[5]
+                        renderer.wispY = markers[6]
+                    }
+                    frameCount = NativeGame.frame()
+                    val line = NativeGame.dialogue()
+                    val showOverlay = !fitWholeScreen && line.isNotEmpty() && line[0] == "1"
+                    runOnUiThread {
+                        if (showOverlay) {
+                            dialogueBox.text = "${line.getOrElse(1) { "" }}\n${line.getOrElse(2) { "" }}"
+                            dialogueBox.visibility = android.view.View.VISIBLE
+                        } else {
+                            dialogueBox.visibility = android.view.View.GONE
+                        }
+                    }
+                    next += frameNs
+                    val sleep = next - System.nanoTime()
+                    if (sleep > 0) Thread.sleep(sleep / 1_000_000, (sleep % 1_000_000).toInt())
+                    else next = System.nanoTime()
                 }
-                next += frameNs
-                val sleep = next - System.nanoTime()
-                if (sleep > 0) Thread.sleep(sleep / 1_000_000, (sleep % 1_000_000).toInt())
-                else next = System.nanoTime()
+            } catch (error: Throwable) {
+                CrashLog.write(this, error)
+                runOnUiThread { showError(error.stackTraceToString()) }
+            } finally {
+                NativeGame.close()
             }
-            NativeGame.close()
         }
     }
 
@@ -192,21 +216,52 @@ class MainActivity : Activity() {
         val padLabel = if (fourWay) "4-way d-pad: on" else "4-way d-pad: off"
         android.app.AlertDialog.Builder(this)
             .setTitle("Menu")
-            .setMessage("Frame $frameCount")
-            .setItems(arrayOf(scaleLabel, padLabel, "Licenses")) { _, which ->
+            .setMessage("$versionName\nFrame $frameCount")
+            .setItems(arrayOf(scaleLabel, padLabel, "Licenses", "Last crash")) { _, which ->
                 when (which) {
                     0 -> {
                         fitWholeScreen = !fitWholeScreen
                         renderer.fitWholeScreen = fitWholeScreen
+                        savePrefs()
                     }
                     1 -> {
                         fourWay = !fourWay
                         pad.fourWay = fourWay
+                        savePrefs()
                     }
-                    else -> showLicenses()
+                    2 -> showLicenses()
+                    else -> showLastCrash(fromLaunch = false)
                 }
             }
             .setNegativeButton("Close", null)
+            .show()
+    }
+
+    private fun savePrefs() {
+        getSharedPreferences("lantern", Context.MODE_PRIVATE).edit()
+            .putBoolean("fitWholeScreen", fitWholeScreen)
+            .putBoolean("fourWay", fourWay)
+            .apply()
+    }
+
+    private fun showLastCrash(fromLaunch: Boolean) {
+        val text = CrashLog.read(this)
+        if (text == null) {
+            if (!fromLaunch) showError("No crash has been recorded.")
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Last crash")
+            .setMessage(text)
+            .setPositiveButton("Close", null)
+            .show()
+    }
+
+    private fun showError(text: String) {
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Lantern & Loom")
+            .setMessage(text)
+            .setPositiveButton("Close", null)
             .show()
     }
 

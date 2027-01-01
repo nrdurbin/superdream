@@ -1,0 +1,13 @@
+--- a/CMakeLists.txt	2025-03-09 03:09:26.000000000 +0000
++++ b/CMakeLists.txt	2027-01-01 11:26:50.563057652 +0000
+@@ -581,6 +581,10 @@
+ endif()
+ 
+ list(APPEND THIRD_PARTY_SRC "${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/blip_buf/blip_buf.c")
++if(LANTERN_SHARED_BLIP)
++	# Keep blip_buf in a separate shared library so recipients can replace it.
++	list(REMOVE_ITEM THIRD_PARTY_SRC "${CMAKE_CURRENT_SOURCE_DIR}/src/third-party/blip_buf/blip_buf.c")
++endif()
+ 
+ if(WANT_ZLIB AND NOT USE_ZLIB)
+ 	set(SKIP_INSTALL_ALL ON)

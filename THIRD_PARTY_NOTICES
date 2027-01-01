@@ -1,0 +1,71 @@
+Lantern & Loom third-party notices
+==================================
+
+This file covers the Android spike on the lantern-loom branch. The older
+THIRD_PARTY_NOTICES.md describes the iOS source kit.
+
+MIT foundation
+--------------
+Parts of this work reuse MIT-licensed superdream platform and Grove/Sunseed
+files.
+
+Copyright (c) 2026 Anshu Chimala and the superdream contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+The superdream name, logo, and icon are reserved and are not used here.
+
+mGBA 0.10.5
+-----------
+Copyright © 2013 – 2022 Jeffrey Pfau and contributors.
+License: Mozilla Public License 2.0 (notices/mgba-MPL-2.0.txt).
+Source: https://github.com/mgba-emu/mgba/tree/0.10.5
+Archive: https://codeload.github.com/mgba-emu/mgba/tar.gz/refs/tags/0.10.5
+SHA-256: 91d6fbd32abcbdf030d58d3f562de25ebbc9d56040d513ff8e5c19bee9dacf14
+
+Lantern & Loom fetches that archive at build time. The only mGBA change in
+this tree is android/patches/mgba-0.10.5-shared-blip.patch, which keeps
+blip_buf in a separate shared library. Recipients of a binary may obtain the
+corresponding mGBA source from the URL above and apply that patch.
+
+mGBA uses its built-in HLE BIOS. This app does not ship a Nintendo BIOS.
+
+blip_buf 1.1.0
+--------------
+Library Copyright (C) 2003-2009 Shay Green.
+License: GNU Lesser General Public License version 2.1 or later
+(notices/blip_buf-LGPL-2.1.txt).
+Source lives in the mGBA archive at src/third-party/blip_buf/.
+
+The Android build links blip_buf as libblip_buf.so. You may replace that
+library with a modified compatible build. Rebuild instructions:
+
+  bash android/tools/prepare_native.sh host
+  bash android/tools/headless_relink.sh
+
+inih
+----
+Copyright (C) 2009-2020 Ben Hoyt.
+License: BSD-3-Clause (notices/inih-BSD-3-Clause.txt).
+inih is compiled into mGBA from src/third-party/inih/.
+
+What this product does not include
+---------------------------------
+PolyForm Noncommercial Emerald code, the GLB importer, PolyForm model tools,
+CC BY-NC Emerald assets, and any Nintendo or Pokémon material.

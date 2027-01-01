@@ -10,6 +10,7 @@ import javax.microedition.khronos.opengles.GL10
 
 class ClassicRenderer : GLSurfaceView.Renderer {
     @Volatile var lantern = false
+    @Volatile var fitWholeScreen = false
     @Volatile var playerX = 0f
     @Volatile var playerY = 0f
     @Volatile var npcX = -67f
@@ -89,10 +90,16 @@ class ClassicRenderer : GLSurfaceView.Renderer {
                 )
             }
         }
-        val scale = minOf(viewW / 240f, viewH / 160f)
-        val drawW = (240f * scale).toInt()
-        val drawH = (160f * scale).toInt()
+        val camera = ScreenScale.classic(viewW, viewH, playerX, fitWholeScreen)
+        val drawW = camera.drawW.toInt().coerceAtLeast(1)
+        val drawH = camera.drawH.toInt().coerceAtLeast(1)
         GLES20.glViewport((viewW - drawW) / 2, (viewH - drawH) / 2, drawW, drawH)
+        quad = floats(
+            -1f, -1f, camera.u0, camera.v1,
+            1f, -1f, camera.u1, camera.v1,
+            -1f, 1f, camera.u0, camera.v0,
+            1f, 1f, camera.u1, camera.v0,
+        )
         GLES20.glUseProgram(program2d)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, tex)

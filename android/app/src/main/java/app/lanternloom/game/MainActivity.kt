@@ -6,12 +6,10 @@ import android.media.AudioFormat
 import android.media.AudioTrack
 import android.opengl.GLSurfaceView
 import android.os.Bundle
-import android.view.Gravity
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -20,11 +18,12 @@ import kotlin.concurrent.thread
 class MainActivity : Activity() {
     private lateinit var glView: GLSurfaceView
     private lateinit var renderer: ClassicRenderer
-    private lateinit var status: TextView
-    private lateinit var lanternButton: Button
+    private lateinit var pad: TouchPadView
     @Volatile private var running = false
     @Volatile private var keys = 0
     @Volatile private var lantern = false
+    @Volatile private var frameCount = 0
+    private var fitWholeScreen = false
     private var loop: Thread? = null
     private var audio: AudioTrack? = null
 
@@ -38,58 +37,29 @@ class MainActivity : Activity() {
             setRenderer(renderer)
             renderMode = GLSurfaceView.RENDERMODE_CONTINUOUSLY
         }
-        val pad = TouchPadView(this).apply { onKeys = { keys = it } }
-        lanternButton = Button(this).apply {
-            text = "Lantern"
-            textSize = 12f
-            setOnClickListener {
+        pad = TouchPadView(this).apply {
+            onKeys = { keys = it }
+            onLantern = {
                 lantern = !lantern
                 renderer.lantern = lantern
-                text = if (lantern) "Weave" else "Lantern"
+                lanternLabel = if (lantern) "Weave" else "Lantern"
+                invalidate()
             }
+            onMenu = { showMenu() }
         }
-        status = TextView(this).apply {
-            setTextColor(0xFFE8F0D8.toInt())
-            textSize = 12f
-            setPadding(16, 8, 16, 8)
-            text = "Lantern & Loom"
-        }
-        val licenses = Button(this).apply {
-            text = "Licenses"
-            textSize = 12f
-            setOnClickListener { showLicenses() }
-        }
-
-        val screen = FrameLayout(this)
-        screen.addView(glView, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        screen.addView(status, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START))
-
-        val controls = FrameLayout(this)
-        controls.addView(pad, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        controls.addView(
-            lanternButton,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER),
-        )
-        controls.addView(
-            licenses,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                bottomMargin = 12
-            },
-        )
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(0xFF101814.toInt())
         }
-        root.addView(screen, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 0f))
-        root.addView(controls, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(glView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f))
+        root.addView(pad, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
-        root.post {
-            val width = root.width
-            val screenHeight = (width * 160f / 240f).toInt()
-            screen.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, screenHeight)
-            controls.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
-            root.requestLayout()
+        ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            root.setPadding(0, bars.top, 0, 0)
+            pad.setInsets(bars.left, bars.right, bars.bottom)
+            insets
         }
     }
 
@@ -110,10 +80,7 @@ class MainActivity : Activity() {
         val rom = File(filesDir, "LanternLoom.gba")
         assets.open("LanternLoom.gba").use { input -> rom.outputStream().use { input.copyTo(it) } }
         val save = File(filesDir, "LanternLoom.sav")
-        if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) {
-            status.text = "Could not boot the bundled cartridge"
-            return
-        }
+        if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) return
         val minBuf = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         audio = AudioTrack.Builder()
             .setAudioAttributes(
@@ -156,10 +123,7 @@ class MainActivity : Activity() {
                     renderer.wispX = markers[5]
                     renderer.wispY = markers[6]
                 }
-                val frame = NativeGame.frame()
-                runOnUiThread {
-                    status.text = "frame $frame"
-                }
+                frameCount = NativeGame.frame()
                 next += frameNs
                 val sleep = next - System.nanoTime()
                 if (sleep > 0) Thread.sleep(sleep / 1_000_000, (sleep % 1_000_000).toInt())
@@ -177,6 +141,23 @@ class MainActivity : Activity() {
         audio?.flush()
         audio?.release()
         audio = null
+    }
+
+    private fun showMenu() {
+        val scaleLabel = if (fitWholeScreen) "Scale: fit whole screen" else "Scale: fill game height"
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Menu")
+            .setMessage("Frame $frameCount")
+            .setItems(arrayOf(scaleLabel, "Licenses")) { _, which ->
+                if (which == 0) {
+                    fitWholeScreen = !fitWholeScreen
+                    renderer.fitWholeScreen = fitWholeScreen
+                } else {
+                    showLicenses()
+                }
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     private fun showLicenses() {

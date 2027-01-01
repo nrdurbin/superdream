@@ -73,12 +73,13 @@ The debug APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Runtime spike
 
-1. The host copies the bundled `LanternLoom.gba` into app storage and boots it through the MIT C wrapper. The phone stays in portrait: the 240×160 picture, or the lantern view, fills the top width, and the lower half holds a large d-pad and large A/B buttons.
-2. Each frame the classic renderer uploads the 240×160 framebuffer with nearest-neighbor scaling.
-3. Audio is drained from the wrapper at 48 kHz stereo.
-4. On-screen pads send GBA key masks.
-5. The native host scans the framebuffer for the player, keeper, and Wisp marker colors and exposes those positions to Kotlin.
-6. The **Lantern** button swaps the classic picture for a simple 3D village/path stand-in driven by those markers.
+1. The host copies the bundled `LanternLoom.gba` into app storage and boots it through the MIT C wrapper. The phone stays in portrait: the game area is the top 75% and every control stays in the bottom 25%, above the gesture inset.
+2. By default the classic picture scales to the game area's height with nearest-neighbor sampling, and a horizontal crop follows the player. Menu → Scale switches to fitting the whole 240×160 screen. The lantern view fills the whole game area.
+3. `python3 android/tools/preview_layout.py` renders 1080×2400 and 1080×1920 layout checks and fails if controls overlap.
+4. Audio is drained from the wrapper at 48 kHz stereo.
+5. On-screen pads send GBA key masks.
+6. The native host scans the framebuffer for the player, keeper, and Wisp marker colors and exposes those positions to Kotlin.
+7. The **Lantern** button swaps the classic picture for a simple 3D village/path stand-in driven by those markers. Licenses and the frame counter live in Menu.
 
 ## Stubbed on purpose
 

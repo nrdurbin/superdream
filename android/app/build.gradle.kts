@@ -88,4 +88,5 @@ tasks.named("preBuild").configure {
 }
 
 dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
 }

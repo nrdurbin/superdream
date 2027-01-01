@@ -3,9 +3,12 @@ import argparse
 import hashlib
 import json
 from math import isqrt
+import os
 from pathlib import Path
+import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 
 
@@ -522,10 +525,23 @@ def painting():
     return b''.join(struct.pack('<240H', *map(color, row)) for row in meadow().rows)
 
 
+def assembler():
+    """Prefer a host LLVM clang. Fall back to Xcode's clang on a Mac."""
+    explicit = os.environ.get('SUNSEED_CLANG') or os.environ.get('CLANG')
+    if explicit:
+        return [explicit]
+    found = shutil.which('clang')
+    if found:
+        return [found]
+    if sys.platform == 'darwin' and shutil.which('xcrun'):
+        return ['xcrun', 'clang']
+    raise FileNotFoundError('Need LLVM clang to assemble Sunseed.s')
+
+
 def cartridge():
     with tempfile.TemporaryDirectory() as tmp:
         obj = Path(tmp) / 'sunseed.o'
-        subprocess.run(['xcrun', 'clang', '-target', 'armv4t-none-eabi', '-c',
+        subprocess.run([*assembler(), '-target', 'armv4t-none-eabi', '-c',
                         Path(__file__).with_name('Sunseed.s'), '-o', obj], check=True)
         elf = obj.read_bytes()
     # A single ARM code section with local branches. No linker or boot image.

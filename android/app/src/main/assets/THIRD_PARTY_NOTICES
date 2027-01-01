@@ -1,0 +1,19 @@
+Lantern & Loom third-party notices
+
+MIT foundation: Copyright (c) 2026 Anshu Chimala and the superdream contributors.
+See the MIT license text in the source distribution.
+
+mGBA 0.10.5 — Mozilla Public License 2.0
+Copyright © 2013 – 2022 Jeffrey Pfau and contributors.
+Source: https://github.com/mgba-emu/mgba/tree/0.10.5
+This build applies android/patches/mgba-0.10.5-shared-blip.patch.
+
+blip_buf 1.1.0 — GNU LGPL 2.1 or later
+Library Copyright (C) 2003-2009 Shay Green.
+Shipped as libblip_buf.so so the library can be replaced.
+
+inih — BSD-3-Clause
+Copyright (C) 2009-2020 Ben Hoyt.
+
+This app ships only its own bundled cartridge and does not load user ROMs.
+No Nintendo BIOS is included.

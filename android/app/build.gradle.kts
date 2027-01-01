@@ -48,11 +48,32 @@ android {
     compileSdk = 35
     ndkVersion = "27.2.12479018"
 
+    flavorDimensions += "bisect"
+    productFlavors {
+        create("bisectA") {
+            dimension = "bisect"
+            applicationIdSuffix = ".a"
+            versionCode = commitCount * 10 + 1
+            versionName = "0.1.$commitCount-A"
+        }
+        create("bisectB") {
+            dimension = "bisect"
+            applicationIdSuffix = ".b"
+            versionCode = commitCount * 10 + 2
+            versionName = "0.1.$commitCount-B"
+        }
+        create("full") {
+            dimension = "bisect"
+            versionCode = commitCount * 10 + 3
+            versionName = "0.1.$commitCount"
+        }
+    }
+
     defaultConfig {
         applicationId = "app.lanternloom.game"
         minSdk = 26
         targetSdk = 35
-        versionCode = commitCount
+        versionCode = commitCount * 10 + 3
         versionName = "0.1.$commitCount"
         ndk {
             abiFilters += "arm64-v8a"

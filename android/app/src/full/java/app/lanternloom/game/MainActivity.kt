@@ -36,12 +36,14 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Breadcrumbs.mark(this, "Activity.onCreate")
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val prefs = getSharedPreferences("lantern", Context.MODE_PRIVATE)
         fitWholeScreen = SafePrefs.boolean(prefs, "fitWholeScreen", false)
         fourWay = SafePrefs.boolean(prefs, "fourWay", true)
         versionName = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
         renderer = ClassicRenderer()
+        renderer.appContext = applicationContext
         renderer.fitWholeScreen = fitWholeScreen
         renderer.mapRows = assets.open("overworld_map.txt").bufferedReader().readLines().filter { it.isNotBlank() }
         glView = GLSurfaceView(this).apply {
@@ -96,6 +98,7 @@ class MainActivity : Activity() {
         root.addView(gameArea, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f))
         root.addView(pad, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        Breadcrumbs.mark(this, "view inflate")
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             root.setPadding(0, bars.top, 0, 0)
@@ -123,10 +126,12 @@ class MainActivity : Activity() {
             val rom = File(filesDir, "LanternLoom.gba")
             assets.open("LanternLoom.gba").use { input -> rom.outputStream().use { input.copyTo(it) } }
             val save = File(filesDir, "LanternLoom.sav")
+            Breadcrumbs.mark(this, "native load")
             if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) {
                 showError("The cartridge did not boot.")
                 return
             }
+            Breadcrumbs.mark(this, "ROM load")
             val minBuf = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
             audio = AudioTrack.Builder()
                 .setAudioAttributes(

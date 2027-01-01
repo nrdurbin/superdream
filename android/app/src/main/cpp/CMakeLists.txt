@@ -12,6 +12,7 @@ add_library(lantern SHARED
     jni_bridge.c
     game_host.c
     markers.c
+    crash_handler.c
 )
 
 target_include_directories(lantern PRIVATE

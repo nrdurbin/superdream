@@ -44,7 +44,11 @@ class ClassicRenderer : GLSurfaceView.Renderer {
         }
     }
 
+    @Volatile var appContext: android.content.Context? = null
+    @Volatile private var sawFrame = false
+
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        appContext?.let { Breadcrumbs.mark(it, "GL surface created") }
         GLES20.glClearColor(0.05f, 0.08f, 0.07f, 1f)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         val textures = IntArray(1)
@@ -75,6 +79,10 @@ class ClassicRenderer : GLSurfaceView.Renderer {
     override fun onDrawFrame(gl: GL10?) {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
         if (lantern) drawLantern() else drawClassic()
+        if (!sawFrame) {
+            sawFrame = true
+            appContext?.let { Breadcrumbs.markFirstFrame(it) }
+        }
     }
 
     private fun drawClassic() {

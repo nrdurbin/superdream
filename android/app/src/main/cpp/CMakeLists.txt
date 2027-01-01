@@ -12,6 +12,8 @@ add_library(lantern SHARED
     jni_bridge.c
     game_host.c
     markers.c
+    crash_handler.c
+    dialogue.c
 )
 
 target_include_directories(lantern PRIVATE
@@ -37,4 +39,9 @@ target_link_libraries(lantern
     ${android-lib}
     m
 )
-target_link_options(lantern PRIVATE "-L${BLIP_DIR}" "-lblip_buf")
+target_link_options(lantern PRIVATE
+    "-L${BLIP_DIR}"
+    "-lblip_buf"
+    "-Wl,-z,max-page-size=16384"
+    "-Wl,-z,common-page-size=16384"
+)

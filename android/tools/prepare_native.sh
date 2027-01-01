@@ -68,7 +68,9 @@ if [[ "$ABI" != "arm64-v8a" ]]; then
   echo "This milestone builds arm64-v8a only." >&2
   exit 1
 fi
-"$CLANG" -O2 -fPIC -shared -Wl,-soname,libblip_buf.so -I"$SRC/include" -I"$SRC/src" -I"$BUILD/include" \
+"$CLANG" -O2 -fPIC -shared -Wl,-soname,libblip_buf.so \
+  -Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384 \
+  -I"$SRC/include" -I"$SRC/src" -I"$BUILD/include" \
   "$SRC/src/third-party/blip_buf/blip_buf.c" -o "$BLIP_DIR/libblip_buf.so"
 cp -f "$BLIP_DIR/libblip_buf.so" "$JNI/libblip_buf.so"
 echo "android abi=$ABI mgba=$BUILD/libmgba.a blip=$JNI/libblip_buf.so"

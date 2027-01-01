@@ -37,6 +37,17 @@ class TouchPadView @JvmOverloads constructor(
         color = 0xFFF3E6C4.toInt()
         textAlign = Paint.Align.CENTER
     }
+    private val stroke = Paint(amber).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 3f
+    }
+    private val icon = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val arrow = Path().apply {
+        moveTo(0f, -7f)
+        lineTo(6f, 5f)
+        lineTo(-6f, 5f)
+        close()
+    }
 
     fun pulseLantern() {
         pulseUntil = SystemClock.uptimeMillis() + 280
@@ -68,6 +79,14 @@ class TouchPadView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        try {
+            drawControls(canvas)
+        } catch (error: Throwable) {
+            CrashLog.write(context, error)
+        }
+    }
+
+    private fun drawControls(canvas: Canvas) {
         val layout = rects ?: return
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), panel)
         drawDpad(canvas, layout.dpad)
@@ -94,38 +113,37 @@ class TouchPadView @JvmOverloads constructor(
     }
 
     private fun drawArrow(canvas: Canvas, x: Float, y: Float, degrees: Float) {
-        val path = Path()
-        path.moveTo(0f, -7f)
-        path.lineTo(6f, 5f)
-        path.lineTo(-6f, 5f)
-        path.close()
-        canvas.save()
+        val saved = canvas.save()
         canvas.translate(x, y)
         canvas.rotate(degrees)
-        canvas.drawPath(path, amber)
-        canvas.restore()
+        canvas.drawPath(arrow, amber)
+        canvas.restoreToCount(saved)
     }
 
     private fun drawRoundButton(canvas: Canvas, box: Box, labelBox: Box, label: String) {
+        if (box.width <= 0f || box.height <= 0f) return
         canvas.drawOval(box.toRect(), fill)
-        canvas.drawOval(box.toRect(), Paint(amber).apply { style = Paint.Style.STROKE; strokeWidth = 3f })
-        ink.textSize = labelBox.height * 0.72f
+        canvas.drawOval(box.toRect(), stroke)
+        ink.textSize = (labelBox.height * 0.72f).coerceAtLeast(1f)
         canvas.drawText(label, labelBox.centerX, labelBox.centerY + ink.textSize * 0.35f, ink)
     }
 
     private fun drawPill(canvas: Canvas, box: Box, labelBox: Box, label: String) {
-        canvas.drawRoundRect(box.toRect(), box.height * 0.5f, box.height * 0.5f, fill)
-        ink.textSize = labelBox.height * 0.62f
+        if (box.width <= 0f || box.height <= 0f) return
+        val radius = box.height * 0.5f
+        canvas.drawRoundRect(box.toRect(), radius, radius, fill)
+        ink.textSize = (labelBox.height * 0.62f).coerceAtLeast(1f)
         canvas.drawText(label, labelBox.centerX, labelBox.centerY + ink.textSize * 0.35f, ink)
     }
 
     private fun drawLantern(canvas: Canvas, box: Box) {
+        if (box.width <= 0f || box.height <= 0f) return
         val pulsing = SystemClock.uptimeMillis() < pulseUntil
         val glowRadius = box.width * if (lanternActive || pulsing) 0.72f else 0.58f
         glow.alpha = if (lanternActive) 170 else 90
         canvas.drawCircle(box.centerX, box.centerY, glowRadius, glow)
         canvas.drawCircle(box.centerX, box.centerY, box.width * 0.42f, if (lanternActive) amber else fill)
-        val icon = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (lanternActive) 0xFF2A1C0C.toInt() else 0xFFE0A24A.toInt() }
+        icon.color = if (lanternActive) 0xFF2A1C0C.toInt() else 0xFFE0A24A.toInt()
         val w = box.width
         canvas.drawRect(box.centerX - w * 0.08f, box.top + w * 0.22f, box.centerX + w * 0.08f, box.top + w * 0.32f, icon)
         canvas.drawRoundRect(

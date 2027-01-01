@@ -34,6 +34,8 @@ recordings/
 *.wav
 
 # Credentials, signing and build products
+*.jks
+*.keystore
 .env
 .env.*
 *.p8

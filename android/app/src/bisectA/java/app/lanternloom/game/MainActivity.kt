@@ -34,8 +34,10 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Breadcrumbs.mark(this, "Activity.onCreate")
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         renderer = ClassicRenderer()
+        renderer.appContext = applicationContext
         renderer.mapRows = assets.open("overworld_map.txt").bufferedReader().readLines().filter { it.isNotBlank() }
         glView = GLSurfaceView(this).apply {
             setEGLContextClientVersion(2)
@@ -47,16 +49,10 @@ class MainActivity : Activity() {
             onLantern = {
                 lantern = !lantern
                 renderer.lantern = lantern
-                lanternActive = lantern
+                lanternLabel = if (lantern) "Weave" else "Lantern"
                 invalidate()
             }
-        }
-        val menuButton = TextView(this).apply {
-            text = "⚙"
-            textSize = 20f
-            setTextColor(0xFFE0A24A.toInt())
-            setPadding(18, 10, 18, 10)
-            setOnClickListener { showMenu() }
+            onMenu = { showMenu() }
         }
 
         dialogueBox = TextView(this).apply {
@@ -68,10 +64,6 @@ class MainActivity : Activity() {
         }
         val gameArea = FrameLayout(this)
         gameArea.addView(glView, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        gameArea.addView(
-            menuButton,
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END),
-        )
         gameArea.addView(
             dialogueBox,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
@@ -88,6 +80,7 @@ class MainActivity : Activity() {
         root.addView(gameArea, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 3f))
         root.addView(pad, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(root)
+        Breadcrumbs.mark(this, "view inflate")
         ViewCompat.setOnApplyWindowInsetsListener(root) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             root.setPadding(0, bars.top, 0, 0)
@@ -113,7 +106,9 @@ class MainActivity : Activity() {
         val rom = File(filesDir, "LanternLoom.gba")
         assets.open("LanternLoom.gba").use { input -> rom.outputStream().use { input.copyTo(it) } }
         val save = File(filesDir, "LanternLoom.sav")
+        Breadcrumbs.mark(this, "native load")
         if (!NativeGame.boot(rom.absolutePath, save.absolutePath)) return
+        Breadcrumbs.mark(this, "ROM load")
         val minBuf = AudioTrack.getMinBufferSize(48000, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
         audio = AudioTrack.Builder()
             .setAudioAttributes(
@@ -159,10 +154,12 @@ class MainActivity : Activity() {
                 }
                 frameCount = NativeGame.frame()
                 val line = NativeGame.dialogue()
-                val showOverlay = !fitWholeScreen && line[0] == "1"
+                val showOverlay = !fitWholeScreen && line != null && line[0] == "1"
+                val speaker = line?.getOrNull(1).orEmpty()
+                val body = line?.getOrNull(2).orEmpty()
                 runOnUiThread {
                     if (showOverlay) {
-                        dialogueBox.text = "${line[1]}\n${line[2]}"
+                        dialogueBox.text = "$speaker\n$body"
                         dialogueBox.visibility = android.view.View.VISIBLE
                     } else {
                         dialogueBox.visibility = android.view.View.GONE

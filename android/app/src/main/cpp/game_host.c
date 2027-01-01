@@ -1,5 +1,6 @@
 #include "GameDriver.h"
 #include "GameRead.h"
+#include "dialogue.h"
 #include "markers.h"
 #include <string.h>
 
@@ -39,24 +40,10 @@ void lantern_set_hide_rom_text(int hide) {
 
 int lantern_dialogue(char *speaker, int speaker_cap, char *text, int text_cap, int *page) {
     uint8_t block[104];
+    if (speaker && speaker_cap > 0) speaker[0] = 0;
+    if (text && text_cap > 0) text[0] = 0;
     if (!gameReadCopy(GameWorkRAM, 0x3F100, block, sizeof(block))) return 0;
-    if (block[0] != 'L' || block[1] != 'L' || block[2] != 'T' || block[3] != 'X') return 0;
-    int speaker_len = block[6];
-    int text_len = block[7];
-    if (speaker_len > 15) speaker_len = 15;
-    if (text_len > 79) text_len = 79;
-    if (speaker && speaker_cap > 0) {
-        int n = speaker_len < speaker_cap - 1 ? speaker_len : speaker_cap - 1;
-        memcpy(speaker, block + 8, (size_t)n);
-        speaker[n] = 0;
-    }
-    if (text && text_cap > 0) {
-        int n = text_len < text_cap - 1 ? text_len : text_cap - 1;
-        memcpy(text, block + 24, (size_t)n);
-        text[n] = 0;
-    }
-    if (page) *page = block[5];
-    return block[4] ? 1 : 0;
+    return lantern_decode_dialogue(block, (int)sizeof(block), speaker, speaker_cap, text, text_cap, page);
 }
 
 // Drain resampled audio as interleaved stereo int16 at 48 kHz.
